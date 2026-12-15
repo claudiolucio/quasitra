@@ -1,0 +1,12 @@
+{
+  "name": "quasitra",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0",
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}
