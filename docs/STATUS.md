@@ -17,6 +17,8 @@ For each run record date, commit, versions, network, commands, actual outputs, c
 
 ## M1 — native ML-DSA-65 verification on Testnet
 
+Implementation commit `a4592d3`, published to [claudiolucio/quasitra](https://github.com/claudiolucio/quasitra).
+
 Follow the exact build, funding, deployment and invocation commands in [README.md](../README.md#how-to-run). `cargo generate-lockfile`, `npm install`, `npm ci`, `cargo fmt --all --check`, and `stellar contract build --locked` succeeded. CLI build exported only `verify` and produced a 558-byte WASM with SHA-256 `e88cc7659037ad977bdf234adef10c8033215fea5cf2aff79bbcae95ba0b43a3`.
 
 - Verified the Rust SDK’s `Env::crypto().ml_dsa_65_verify` API in installed `soroban-sdk 30.0.0` and the JS signing API in installed `@noble/post-quantum 0.8.0`. The contract calls the native host function with pure FIPS 204 ML-DSA-65 and an empty context. Stellar JS SDK `17.4.0` encoded the arguments as byte `ScVal`s, simulated, assembled and submitted the valid invocation.
