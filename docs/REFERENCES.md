@@ -6,9 +6,10 @@
 - Composable auth: https://stellar.org/blog/foundation-news/stellars-composable-auth-model
 - Examples: https://github.com/stellar/soroban-examples
 - Off-chain ML-DSA-65 library used by QUASITRA: https://github.com/paulmillr/noble-post-quantum
-- FIPS 204: https://csrc.nist.gov/pubs/fips/204/final
+- FIPS 204: https://doi.org/10.6028/NIST.FIPS.204
 - Hackathon: https://dorahacks.io/hackathon/stellar-hacks-full-orbit
-- Rules (owner must verify): https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules
+- Rules and judging: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules
+- Organizer 2026 ecosystem figures and submission requirements: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
 
 ## On-chain examples and related work
 

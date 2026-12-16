@@ -5,7 +5,7 @@
 
 QUASITRA is transition infrastructure for compatible Stellar smart accounts. A treasury can adopt post-quantum authorization in stages while keeping its address and assets. Built for [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail); demonstrated on **Stellar Testnet, Protocol 30**.
 
-**[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
+**[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Watch the 115-second walkthrough](https://quasitra.pages.dev/quasitra-demo.mp4) · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
 
 ## How to run
 
@@ -50,7 +50,7 @@ stateDiagram-v2
 
 Both transitions verify both signatures over the same host-defined digest. They change the mode in place: **one contract address, zero asset transfers required during migration**. The contract rejects skipped, repeated or reverse transitions. Deployment proves possession of the pre-registered ML-DSA-65 key. Existing Stellar **G-addresses cannot convert in place**; adopting QUASITRA requires a compatible account deployment and may require initial asset movement.
 
-[ML-DSA (NIST FIPS 204)](https://csrc.nist.gov/pubs/fips/204/final) defines the signature scheme. [Stellar CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) adds native verification in Protocol 30. QUASITRA defines the account’s transition and spending policy. The [official Stellar ML-DSA account example](https://github.com/stellar/soroban-examples/tree/main/ml_dsa_account) uses a fixed ML-DSA policy; QUASITRA demonstrates two irreversible policy changes on one account.
+[ML-DSA (NIST FIPS 204)](https://doi.org/10.6028/NIST.FIPS.204) defines the signature scheme. [Stellar CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) adds native verification in Protocol 30. QUASITRA defines the account’s transition and spending policy. The [official Stellar ML-DSA account example](https://github.com/stellar/soroban-examples/tree/main/ml_dsa_account) uses a fixed ML-DSA policy; QUASITRA demonstrates two irreversible policy changes on one account.
 
 ## Threat Lab
 
@@ -79,15 +79,15 @@ See [architecture](docs/ARCHITECTURE.md), [security invariants](docs/SECURITY_IN
 
 ## Verifiable Testnet evidence
 
-From a browser run against the public deployment, contract [`CDLBMXES3FBLPZIC5MCUPO65TJDFEECMAOFFRHTM2COMN6Q3ZSTUJZEH`](https://lab.stellar.org/r/testnet/contract/CDLBMXES3FBLPZIC5MCUPO65TJDFEECMAOFFRHTM2COMN6Q3ZSTUJZEH):
+From the public Threat Lab run used to record the walkthrough, contract [`CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N`](https://lab.stellar.org/r/testnet/contract/CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N):
 
 | Action | Evidence |
 |---|---|
-| Copied Ed25519 key spends in Classical | [Confirmed · ledger 6279009](https://stellar.expert/explorer/testnet/tx/b86b05eed356351b17272789015ce78a7099a259dfa2f5ae9664ada29974ded5) |
-| Classical → Hybrid | [Confirmed · ledger 6279010](https://stellar.expert/explorer/testnet/tx/faa6566612fa57bdc531a3639c9b8fee7f38f151ce5be2854c86fe7d1e5340e2) |
-| Repeat with copied key; attempt downgrade | Simulation-only rejections `Auth, InvalidAction` and `Contract, #3` at ledger 6279010 |
-| Hybrid → Post-Quantum | [Confirmed · ledger 6279012](https://stellar.expert/explorer/testnet/tx/778dea70a60af85f9dd49c8c2da5e93ce81df1561146b65ba54666e335797ebc) |
-| Post-Quantum custody payment | [Confirmed · ledger 6279013](https://stellar.expert/explorer/testnet/tx/b7393d447364d727f32c7e3c65f2362b1e470db2a988732dbc1135d21dffab86) |
+| Copied Ed25519 key spends in Classical | [Confirmed · ledger 6279312](https://stellar.expert/explorer/testnet/tx/67da76d80347e3a4aca15afee944e1a6d8faec004470aad7ffcc99978ea1a8fb) |
+| Classical → Hybrid | [Confirmed · ledger 6279313](https://stellar.expert/explorer/testnet/tx/91751c49fb2e78fd0fa1517ae8ec8b704f04228ae1eacda1e631f6ed9386e591) |
+| Repeat with copied key; attempt downgrade | Simulation-only rejections `Auth, InvalidAction` and `Contract, #3` at ledger 6279313 |
+| Hybrid → Post-Quantum | [Confirmed · ledger 6279315](https://stellar.expert/explorer/testnet/tx/ce9be4555195c79696b95b197fef433bdf76db8f17fcad0ad785544ba62ec8ed) |
+| Post-Quantum custody payment | [Confirmed · ledger 6279316](https://stellar.expert/explorer/testnet/tx/b98cdcf8f8ed8f38246bc9e28aa26ba0de12a652d54c05b54db0e243461db5e) |
 
 The two migrations preserved the address and **1.8 XLM** balance. The intentional example payments reduced it from 2 to 1.6 XLM. [Full execution log](docs/STATUS.md) · [Standalone ML-DSA verification transaction](https://stellar.expert/explorer/testnet/tx/8c4af17a261963baf70f76af4fe7a13a489ae471f56f586458c0f8b93f6916fb).
 
@@ -99,7 +99,7 @@ npm run web:testnet   # Chromium + real Stellar Testnet transactions
 npm run web:build     # static output and compiled account WASM in dist/
 ```
 
-Set `CHROMIUM_PATH` only if Chromium is not at `/usr/bin/chromium`; set `WEB_TEST_URL=https://quasitra.pages.dev/` to run the browser test against the live site. One browser test deliberately aborts the first Friendbot request to verify failure and retry; all passing protocol operations and authorization rejections use real Testnet RPC.
+Set `CHROMIUM_PATH` only if Chromium is not at `/usr/bin/chromium`; set `WEB_TEST_URL=https://quasitra.pages.dev/` to run the browser test against the live site. Set `WEB_CAPTURE_DIR` to save screenshots. The test deliberately aborts one Friendbot request and one RPC simulation to check recovery; all passing protocol operations and authorization rejections use real Testnet RPC.
 
 The live site uses Cloudflare Pages Direct Upload. Build the Rust WASM **before** bundling the frontend. The project does not auto-deploy on pushes. [Milestone reproduction commands](docs/REPRODUCE.md).
 

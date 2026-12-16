@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.469
+QUASITRA is post-quantum transition infrastructure for Stellar smart accounts. Financial systems can
+
+00:00:05.469 --> 00:00:10.937
+depend on a treasury address for years. Replacing that address just to
+
+00:00:10.937 --> 00:00:15.950
+change a signature scheme can disrupt payments, reconciliation, and custody workflows.
+
+00:00:18.000 --> 00:00:22.202
+The Threat Lab creates a disposable treasury on Stellar Testnet. Here is
+
+00:00:22.202 --> 00:00:26.403
+its contract address, its starting balance of two test lumens, and the
+
+00:00:26.403 --> 00:00:30.255
+Classical authorization rule. All the keys were generated in the browser.
+
+00:00:32.000 --> 00:00:36.491
+Suppose someone copies the original key. In Classical mode, the original Ed
+
+00:00:36.491 --> 00:00:40.981
+twenty-five five nineteen signature is sufficient. The Testnet confirms the payment, and
+
+00:00:40.981 --> 00:00:43.975
+two tenths of a lumen leave the treasury.
+
+00:00:46.000 --> 00:00:50.169
+Now the owner uses both registered keys to activate Hybrid. This changes
+
+00:00:50.169 --> 00:00:54.338
+the account policy. The address stays exactly the same, and the balance
+
+00:00:54.338 --> 00:00:56.770
+is still one point eight test lumens.
+
+00:00:59.000 --> 00:01:03.871
+We repeat the copied-key attempt in Hybrid mode. Testnet rejects the operation
+
+00:01:03.871 --> 00:01:08.741
+in simulation because the copied key cannot supply the post-quantum signature. No
+
+00:01:08.741 --> 00:01:12.800
+transaction is submitted, and the treasury balance does not change.
+
+00:01:15.000 --> 00:01:19.264
+We also try to restore the old rule. The contract rejects the
+
+00:01:19.264 --> 00:01:23.529
+downgrade in simulation. Only the next mode is permitted, and an allowed
+
+00:01:23.529 --> 00:01:24.950
+transition requires both keys.
+
+00:01:27.000 --> 00:01:31.241
+Both registered keys now authorize the final transition. This treasury still has
+
+00:01:31.241 --> 00:01:35.481
+the same address and balance. From this point on, spending requires only
+
+00:01:35.481 --> 00:01:37.955
+its ML D S A sixty-five key.
+
+00:01:40.000 --> 00:01:44.946
+This payment confirms with only post-quantum custody authorization. A separate Ed twenty-five
+
+00:01:44.946 --> 00:01:49.892
+five nineteen account still pays the network fee. The account migrated, not
+
+00:01:49.892 --> 00:01:53.190
+the network. Same address. Same assets. New keys.

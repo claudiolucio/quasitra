@@ -40,8 +40,10 @@ try {
   }
 
   async function confirm(selector) {
+    const previous = await page.locator('#status').textContent();
     await page.locator(selector).click();
     await page.locator('#confirm').click();
+    await page.waitForFunction((previous) => document.querySelector('#status').textContent !== previous, previous);
   }
 
   const text = (selector) => page.locator(selector).textContent();
@@ -92,6 +94,26 @@ try {
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'Hybrid');
   await capture('04-hybrid', '#operation');
+  const rpcEndpoint = 'https://soroban-testnet.stellar.org/';
+  let disconnected = false;
+  const disconnectSimulation = (route) => {
+    if (!disconnected && route.request().method() === 'POST'
+      && route.request().postDataJSON()?.method === 'simulateTransaction') {
+      disconnected = true;
+      return route.abort();
+    }
+    return route.continue();
+  };
+  await page.route(rpcEndpoint, disconnectSimulation);
+  await confirm('#guided-next');
+  await page.waitForFunction(() => !document.querySelector('#guided-next').disabled
+    && document.querySelector('#status').textContent.startsWith('Action failed:'));
+  assert.ok(disconnected);
+  assert.match(await text('#operation-fields'), /Failed/);
+  assert.equal(await page.locator('#operation-link').isVisible(), false);
+  assert.equal(await text('#balance'), '1.8 XLM');
+  await page.unroute(rpcEndpoint, disconnectSimulation);
+  console.log('RPC transport failure was not presented as a blocked authorization.');
   await confirm('#guided-next');
   await result('Classical-key attempt rejected in simulation; no transaction was sent.');
   assert.match(await text('#operation-fields'), /Rejected in simulation.*Ed25519 \+ ML-DSA-65.*Original Ed25519 only/);
