@@ -63,9 +63,12 @@ try {
   await page.locator('#guided-next').click();
   await result('Account ready on Testnet.');
   const address = await text('#account');
+  const livePlate = page.locator('#live-plate');
+  const boundary = await livePlate.locator('.plate-boundary').getAttribute('d');
   assert.match(address, /^C[A-Z2-7]{55}$/);
   assert.equal(await text('#balance'), '2 XLM');
   assert.equal(await text('#mode'), 'Classical');
+  assert.equal(await livePlate.getAttribute('data-plate-mode'), 'classical');
   await capture('02-account', '.summary');
   await page.getByRole('link', { name: 'References', exact: true }).click();
   await page.getByRole('heading', { name: 'On-chain references' }).waitFor();
@@ -93,7 +96,10 @@ try {
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'Hybrid');
+  assert.equal(await livePlate.getAttribute('data-plate-mode'), 'hybrid');
+  assert.equal(await livePlate.locator('.plate-boundary').getAttribute('d'), boundary);
   await capture('04-hybrid', '#operation');
+  await capture('plate-confirmed', '.live-instrument');
   const rpcEndpoint = 'https://soroban-testnet.stellar.org/';
   let disconnected = false;
   const disconnectSimulation = (route) => {
@@ -109,6 +115,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('#guided-next').disabled
     && document.querySelector('#status').textContent.startsWith('Action failed:'));
   assert.ok(disconnected);
+  assert.equal(await livePlate.getAttribute('data-signal'), 'unknown');
   assert.match(await text('#operation-fields'), /Failed/);
   assert.equal(await page.locator('#operation-link').isVisible(), false);
   assert.equal(await text('#balance'), '1.8 XLM');
@@ -116,9 +123,11 @@ try {
   console.log('RPC transport failure was not presented as a blocked authorization.');
   await confirm('#guided-next');
   await result('Classical-key attempt rejected in simulation; no transaction was sent.');
+  assert.equal(await livePlate.getAttribute('data-signal'), 'blocked');
   assert.match(await text('#operation-fields'), /Rejected in simulation.*Ed25519 \+ ML-DSA-65.*Original Ed25519 only/);
   assert.equal(await page.locator('#operation-link').isVisible(), false);
   await capture('05-copied-key', '#operation');
+  await capture('plate-blocked', '.live-instrument');
   await confirm('#guided-next');
   await result('Downgrade rejected in simulation; no transaction was sent.');
   assert.equal(await text('#balance'), '1.8 XLM');
@@ -129,11 +138,14 @@ try {
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'PostQuantum');
+  assert.equal(await livePlate.getAttribute('data-plate-mode'), 'postquantum');
+  assert.equal(await livePlate.locator('.plate-boundary').getAttribute('d'), boundary);
   await capture('07-post-quantum', '#operation');
   await developer.check();
   assert.equal(await prompt.inputValue(), 'transfer --signer owner');
   await confirm('#guide-action');
   await result('Treasury payment confirmed on Testnet.');
+  assert.equal(await livePlate.getAttribute('data-signal'), 'accepted');
   assert.equal(await text('#balance'), '1.6 XLM');
   assert.match(await text('#operation-fields'), /Confirmed.*1\.8 XLM → 1\.6 XLM/);
   const terminal = page.getByRole('log', { name: 'Testnet activity' });

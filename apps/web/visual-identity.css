@@ -1,0 +1,119 @@
+.opening-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.opening-copy .product-title {
+  font-size: clamp(2.7rem, 5.15vw, 4.6rem);
+  line-height: .99;
+}
+.opening-notes { max-width: 72ch; }
+.instrument-figure { margin: 1rem 0; }
+.hero-figure {
+  border-block: 1px solid var(--border);
+  padding: .8rem 0;
+}
+.figure-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  color: var(--muted);
+  font: 700 .72rem/1.5 var(--mono);
+  letter-spacing: .09em;
+}
+.figure-index span:first-child { color: var(--paper); }
+.instrument-figure figcaption {
+  margin-top: .6rem;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+.instrument-figure figcaption strong { color: var(--paper); display: block; }
+
+.plate-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  --new-key: var(--accent);
+}
+.plate-guides { stroke: var(--border); stroke-width: .65; stroke-dasharray: 2 3; }
+.plate-fill { fill: #0c0d0b; }
+.plate-boundary { stroke: var(--paper); stroke-width: 1.6; }
+.plate-inset { stroke: var(--border); stroke-width: .8; }
+.plate-fiducials { stroke: var(--muted); stroke-width: .7; }
+.plate-stipple { fill: var(--muted); opacity: .26; }
+.plate-traces { stroke: var(--paper); stroke-width: 1.2; }
+.trace-node { fill: var(--paper); stroke: none; }
+.plate-lattice { stroke: var(--new-key); stroke-width: .85; }
+.plate-lattice rect { fill: var(--new-key); stroke: none; }
+.plate-traces, .plate-lattice { opacity: 0; transition: opacity 420ms ease; }
+[data-plate-mode="classical"] .plate-traces,
+[data-plate-mode="postquantum"] .plate-lattice,
+[data-plate-mode="hybrid"] .plate-lattice { opacity: 1; }
+[data-plate-mode="hybrid"] .plate-traces { opacity: .65; }
+[data-plate-mode="unobserved"] .plate-boundary { stroke-dasharray: 3 4; }
+.plate-route, .plate-stop { opacity: 0; }
+[data-signal="working"]:not([data-plate-mode="unobserved"]) .plate-route-in { opacity: .8; stroke: var(--paper); stroke-dasharray: 3 5; }
+[data-signal="accepted"] .plate-route { opacity: 1; stroke: var(--accent); stroke-width: 1.5; animation: trace-decision 480ms ease-out; }
+[data-signal="blocked"] .plate-route-in,
+[data-signal="blocked"] .plate-stop { opacity: 1; stroke: var(--alert); stroke-width: 1.5; animation: trace-decision 300ms ease-out; }
+@keyframes trace-decision { from { opacity: .12; } to { opacity: 1; } }
+
+.plate-selector { border: 0; padding: 0; margin: .25rem 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.plate-selector legend { margin-bottom: .4rem; color: var(--muted); font-size: .8rem; }
+.plate-selector label { position: relative; cursor: pointer; }
+.plate-selector input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.plate-selector span { display: block; padding: .35rem .5rem; border: 1px solid var(--border); font: 700 .72rem/1.4 var(--mono); }
+.plate-selector input:checked + span { background: var(--paper); border-color: var(--paper); color: #000; }
+.plate-selector input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.identity-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .65rem; }
+.identity-comparison .figure-index, .identity-comparison figcaption { grid-column: 1 / -1; }
+.identity-route { border-top: 1px solid var(--border); padding-top: .55rem; margin-top: .6rem; }
+.identity-route p { font-family: var(--mono); }
+.identity-route small { color: var(--muted); }
+.address-token { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 1px solid var(--paper); clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%); background: #161616; }
+.address-token.alternate { border-style: dashed; }
+.credential-route { display: flex; align-items: center; gap: .4rem; font: 700 .74rem var(--mono); color: var(--accent); margin: .5rem 0; }
+.credential-route i { flex: 1; border-top: 1px dashed currentColor; }
+.credential-route b { font-size: 1.1rem; }
+.outcome-blocked .credential-route { color: var(--alert); padding-right: 18%; }
+
+.plate-sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; padding: 0; list-style: none; text-align: center; }
+.plate-sequence li { position: relative; }
+.plate-sequence li:not(:last-child)::after { content: "→"; color: var(--accent); position: absolute; right: -.55rem; top: 28%; }
+.plate-sequence strong, .plate-sequence small { display: block; }
+.plate-sequence small { color: var(--muted); }
+.boundary-layers { border-bottom: 1px solid var(--border); }
+.boundary-layers > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .5rem; border-top: 1px solid var(--border); padding: .7rem .6rem; }
+.boundary-layers .protected-layer { border-left: 3px solid var(--accent); background: var(--panel); }
+.boundary-layers dt { font-family: var(--mono); }
+.boundary-layers dd { margin: 0; }
+
+.live-instrument { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.1rem; align-items: center; }
+.live-figure { border-block: 1px solid var(--border); padding: .6rem 0; }
+.live-figure figcaption { min-height: 2.5em; }
+.live-readout .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.live-readout .summary div:first-child { grid-column: 1 / -1; }
+.live-readout .summary div, .live-readout .timeline li { background: transparent; border-width: 1px 0 0; padding: .55rem .25rem; }
+
+@media (max-width: 53rem) {
+  .opening-spread { grid-template-columns: 1fr; gap: .15rem; }
+  .opening-copy .product-title { font-size: clamp(2.7rem, 8vw, 4.3rem); }
+  .hero-figure { max-width: 34rem; margin-top: .45rem; }
+}
+@media (max-width: 44rem) {
+  .live-instrument { grid-template-columns: 1fr; gap: .4rem; }
+  .live-figure { max-width: 25rem; }
+  .plate-sequence li { font-size: .8rem; }
+}
+@media (max-width: 31rem) {
+  .boundary-layers > div { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-drawing * { animation: none !important; transition: none !important; }
+}

@@ -17,14 +17,31 @@
         </nav>
       </header>
       <section id="overview" class="project-section" aria-labelledby="project-title" tabindex="-1">
+        <div class="opening-spread">
+        <div class="opening-copy">
         <p class="eyebrow">Post-quantum transition infrastructure</p>
         <h1 id="project-title" class="product-title">Your cryptography evolves.<br>Your assets stay.</h1>
         <p class="thesis">Same address. Same assets. New keys.</p>
         <p class="abstract">QUASITRA lets compatible Stellar smart accounts transition from classical to hybrid to post-quantum authorization while keeping their address, assets and address-based integrations.</p>
         <p class="project-actions"><a class="demo-link" href="#demo">Launch Threat Lab</a> <a class="secondary-link" href="#protocol">Explore Protocol</a></p>
-        <ul class="product-facts"><li><strong>3</strong> authorization modes</li><li><strong>1</strong> persistent account identity</li><li><strong>0</strong> asset transfers during migration</li></ul>
-        <p class="scope-note">Applies to accounts deployed with QUASITRA. Existing Stellar G-addresses do not convert in place; adoption requires initial setup and may require moving assets.</p>
-        <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
+        </div>
+        <figure class="hero-figure instrument-figure">
+          <div class="figure-index"><span>FIG. 01 / IDENTITY PLATE</span><span>∂A = CONSTANT</span></div>
+          <div id="hero-plate" data-plate="hybrid"></div>
+          <fieldset class="plate-selector">
+            <legend>Inspect authorization mode</legend>
+            <label><input type="radio" name="plate-mode" value="0"><span>00 Classical</span></label>
+            <label><input type="radio" name="plate-mode" value="1" checked><span>01 Hybrid</span></label>
+            <label><input type="radio" name="plate-mode" value="2"><span>02 Post-Quantum</span></label>
+          </fieldset>
+          <figcaption><strong id="plate-readout" aria-live="polite">Hybrid: traces and lattice. Same boundary.</strong> Conceptual cross-section of a treasury account. The shell represents its address; the two patterns represent different signature requirements.</figcaption>
+        </figure>
+        </div>
+        <div class="opening-notes">
+          <ul class="product-facts"><li><strong>3</strong> authorization modes</li><li><strong>1</strong> persistent account identity</li><li><strong>0</strong> asset transfers during migration</li></ul>
+          <p class="scope-note">Applies to accounts deployed with QUASITRA. Existing Stellar G-addresses do not convert in place; adoption requires initial setup and may require moving assets.</p>
+          <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
+        </div>
 
         <div class="article-body">
           <section aria-labelledby="problem-title">
@@ -32,6 +49,20 @@
             <h2 id="problem-title">A treasury address is part of its operations</h2>
             <p>The <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail">Full Orbit organizers</a> reported that tokenized funds and treasuries on Stellar surpassed $5 billion in their December 2026 year-in-review. Payment systems, counterparties, allowlists and records may all depend on the same account address. Replacing it can require moving assets and updating those systems.</p>
             <p>A sufficiently capable quantum computer could undermine classical digital signatures. Planning the transition early gives operators time to test controls while existing systems still work. <a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md">Stellar Protocol 30</a> makes native ML-DSA verification available to contracts, so the account can enforce the new rule on-chain.</p>
+            <figure class="identity-comparison instrument-figure">
+              <div class="figure-index"><span>FIG. 02 / WHAT MOVES?</span><span>CONCEPTUAL</span></div>
+              <div class="identity-route">
+                <strong>Replace the account</strong>
+                <p><span class="address-token">A</span><span> move assets → </span><span class="address-token alternate">B</span></p>
+                <small>Update systems that use address A.</small>
+              </div>
+              <div class="identity-route">
+                <strong>Change the authorization rule</strong>
+                <p><span class="address-token">A</span><span> change keys → </span><span class="address-token">A</span></p>
+                <small>Maintain the same account address.</small>
+              </div>
+              <figcaption>In-place migration preserves the identity of an already compatible QUASITRA account.</figcaption>
+            </figure>
           </section>
 
           <section aria-labelledby="method-title">
@@ -59,6 +90,7 @@
               <div class="outcome-grid">
                 <section class="outcome">
                   <span class="section-label">Before migration · Classical</span>
+                  <div class="credential-route" aria-hidden="true"><span>Ed25519</span><i></i><b>→</b></div>
                   <h3>Transfer confirmed</h3>
                   <p>One Ed25519 signature satisfied the spending rule.</p>
                   <p class="outcome-value">2.0 → 1.8 XLM</p>
@@ -66,6 +98,7 @@
                 </section>
                 <section class="outcome outcome-blocked">
                   <span class="section-label">After migration · Hybrid</span>
+                  <div class="credential-route" aria-hidden="true"><span>Ed25519</span><i></i><b>×</b></div>
                   <h3>Transfer blocked</h3>
                   <p>The same key could not supply the required second signature.</p>
                   <p class="outcome-value">1.8 → 1.8 XLM</p>
@@ -105,11 +138,15 @@
           </section>
           <section aria-labelledby="persistent-title">
             <h2 id="persistent-title">QUASITRA migration</h2>
-            <ol class="protocol-flow">
-              <li><strong>Classical</strong><small>Ed25519</small></li>
-              <li><strong>Hybrid</strong><small>Ed25519 + ML-DSA-65</small></li>
-              <li><strong>Post-Quantum</strong><small>ML-DSA-65</small></li>
-            </ol>
+            <figure class="instrument-figure protocol-figure">
+              <div class="figure-index"><span>FIG. 03 / ONE-WAY TRANSITION</span><span>CONCEPTUAL</span></div>
+              <ol class="plate-sequence">
+                <li><div data-plate="classical"></div><strong>00 · Classical</strong><small>Ed25519</small></li>
+                <li><div data-plate="hybrid"></div><strong>01 · Hybrid</strong><small>Ed25519 + ML-DSA-65</small></li>
+                <li><div data-plate="postquantum"></div><strong>02 · Post-Quantum</strong><small>ML-DSA-65</small></li>
+              </ol>
+              <figcaption>Both arrows require both keys. There is no reverse transition.</figcaption>
+            </figure>
             <p class="identity-line">Address A at every step · zero asset transfers during migration</p>
           </section>
         </div>
@@ -123,6 +160,15 @@
             <li><strong>QUASITRA</strong> defines when Ed25519 and ML-DSA-65 are required. The official Stellar ML-DSA account example uses one fixed policy; QUASITRA demonstrates a one-way transition between three policies.</li>
           </ul>
           <p>This is a Testnet prototype, not a production custody system or proof that the entire Stellar network is quantum-safe. The fee payer still uses Ed25519. The prototype has no signer recovery or upgrade endpoint.</p>
+          <figure class="instrument-figure boundary-figure">
+            <div class="figure-index"><span>FIG. 04 / VERIFICATION BOUNDARY</span><span>CONCEPTUAL</span></div>
+            <dl class="boundary-layers">
+              <div class="protected-layer"><dt>01 · Account authorization</dt><dd>QUASITRA checks the signatures the current spending policy requires.</dd></div>
+              <div><dt>02 · Transaction envelope</dt><dd>A separate Ed25519 fee payer signs and pays for the transaction. That key does not authorize treasury spending.</dd></div>
+              <div><dt>03 · Stellar network</dt><dd>Host verification and ledger execution. QUASITRA does not change the consensus protocol or network-wide signature rules.</dd></div>
+            </dl>
+            <figcaption>The account policy changes. The fee payer and the network remain outside that policy.</figcaption>
+          </figure>
           <p><a href="#demo">Launch Threat Lab →</a> · <a href="#references">Compare related work</a></p>
         </div>
       </section>
@@ -152,6 +198,13 @@
         </form>
       </section>
       <p class="section-label">02 / Observe the treasury</p>
+      <div class="live-instrument">
+      <figure class="instrument-figure live-figure">
+        <div class="figure-index"><span>LIVE / ACCOUNT BOUNDARY</span><span>TESTNET</span></div>
+        <div id="live-plate" data-plate="unobserved"></div>
+        <figcaption id="live-plate-status">No Testnet account observed.</figcaption>
+      </figure>
+      <div class="live-readout">
       <section class="summary" aria-label="Treasury status">
         <div><span>Contract address</span><a id="account">Not deployed</a></div>
         <div><span>Treasury balance</span><strong id="balance">—</strong></div>
@@ -163,6 +216,8 @@
         <li>PostQuantum <small>New key required</small></li>
       </ol>
       <p id="rule" class="rule">Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.</p>
+      </div>
+      </div>
       <details class="manual-actions">
         <summary>Manual controls</summary>
         <div class="panels">

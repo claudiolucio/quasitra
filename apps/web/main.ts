@@ -1,6 +1,7 @@
 import { Address, Keypair, rpc } from '@stellar/stellar-sdk';
 import { createSession, modes, type Mode } from '../../packages/quasitra-sdk/index.ts';
 import './style.css';
+import { mountPlates, renderLivePlate } from './identity-plate.ts';
 
 type Session = ReturnType<typeof createSession>;
 type Wallet = Awaited<ReturnType<Awaited<ReturnType<Session['deployment']>>['deploy']>>;
@@ -13,7 +14,7 @@ type Demo = {
 type Receipt = {
   action: string; required: string; provided: string; before?: bigint; after?: bigint;
   modeBefore?: Mode; modeAfter?: Mode; state: string; explanation: string;
-  hash?: string; ledger?: number;
+  hash?: string; ledger?: number; custody?: boolean;
 };
 
 function element<T extends HTMLElement>(selector: string): T {
@@ -130,6 +131,13 @@ function render() {
 
 function renderReceipt() {
   operationPanel.hidden = !receipt;
+  const state = receipt?.state;
+  renderLivePlate(demo?.mode,
+    receipt?.custody && state === 'Confirmed' ? 'accepted'
+      : state === 'Rejected in simulation · not submitted' ? 'blocked'
+      : busy ? 'working'
+      : receipt && state !== 'Confirmed' ? 'unknown' : 'idle',
+    state ?? 'Waiting for a Testnet result');
   if (!receipt) return;
   const fields = [
     ['Operation', receipt.action], ['Execution', receipt.state],
@@ -232,7 +240,7 @@ async function refresh(current: Demo) {
   [current.mode, current.balance] = await Promise.all([current.wallet.mode(), current.wallet.balance()]);
 }
 
-async function run(pending: string, details: Pick<Receipt, 'action' | 'required' | 'provided'>, action: (result: Receipt) => Promise<string>) {
+async function run(pending: string, details: Pick<Receipt, 'action' | 'required' | 'provided' | 'custody'>, action: (result: Receipt) => Promise<string>) {
   if (busy) return;
   const prior = demo;
   const result: Receipt = {
@@ -356,7 +364,7 @@ async function paymentAction(threat: boolean) {
   })) return;
   await run('Checking authorization on Testnet…', {
     action: `${threat ? 'Copied-key transfer' : 'Treasury payment'} · ${xlm(payment)}`,
-    required: spendingKeys[mode], provided: authorization,
+    required: spendingKeys[mode], provided: authorization, custody: true,
   }, async (result) => {
     evidence(threat ? 'transfer --signer copied-key' : 'transfer --signer owner', undefined, 'command');
     evidence(`Preparing ${xlm(payment)} transfer in ${modes[mode]} mode · ${authorization}.`);
@@ -414,6 +422,7 @@ async function migrationAction(reverse: boolean) {
     action: `${modes[mode]} → ${modes[target]}`,
     required: reverse ? 'Not permitted by the contract' : spendingKeys[1],
     provided: reverse ? 'None; eligibility checked first' : spendingKeys[1],
+    custody: true,
   }, async (result) => {
     evidence(`migrate --to ${modes[target].toLowerCase()}`, undefined, 'command');
     if (reverse) {
@@ -490,4 +499,5 @@ commandForm.addEventListener('submit', (event) => {
     status.textContent = `That command is unavailable at this step. Try: ${guideStep()[2]}`;
   }
 });
+mountPlates();
 render();
