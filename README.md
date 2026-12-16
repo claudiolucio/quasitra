@@ -1,81 +1,120 @@
 # QUASITRA
 
-**QUASITRA — Quantum-safe Account Signature Transition.**
-**Same assets. Same address. A new cryptographic future.**
+**Quantum-safe Account Signature Transition**
+**Same address. Same assets. New keys.**
 
-[Open the live Stellar Testnet demo](https://quasitra.pages.dev/#demo) · [Project overview](https://quasitra.pages.dev/) · [References](https://quasitra.pages.dev/#references)
+QUASITRA is transition infrastructure for compatible Stellar smart accounts. A treasury can adopt post-quantum authorization in stages while keeping its address and assets. Built for [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail); demonstrated on **Stellar Testnet, Protocol 30**.
 
-QUASITRA is a hackathon prototype of a crypto-agile Stellar smart account for institutional treasury migration from Ed25519 to hybrid and then ML-DSA-65 authorization. It targets Stellar Hacks: Full Orbit 2026. It preserves the address of an existing QUASITRA account, not a legacy G-address.
-
-## Status
-M0–M5 passed on Stellar Testnet Protocol 30. QUASITRA registers an ML-DSA-65 key at deployment and can move from Classical (Ed25519) to Hybrid (both signatures) to PostQuantum (ML-DSA-65). Both transitions require both keys and preserve the contract address and its balance. The Testnet transaction fee payer still uses Ed25519. Not audited; never use real funds.
+**[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
 
 ## How to run
-Read [AGENTS.md](AGENTS.md) and [the milestone plan](docs/MILESTONES.md). To reproduce M1, use Stellar CLI 30.0.1, Node.js 22.12+, and Rust with the `wasm32v1-none` target (tested with Rust 1.98.0). Dependencies are pinned in the lockfiles.
+
+Install **Stellar CLI 30.0.1** ([official release](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1)), **Node.js 22.12+** with npm, **Rust via rustup** (tested with 1.98.0), Git, and Make. The lockfiles pin Soroban SDK **30.0.0**, Stellar JS SDK **17.4.0**, and `@noble/post-quantum` **0.8.0**.
 
 ```bash
-make setup    # install checked-in dependencies and the Rust WASM target
-make test     # local Rust tests, SDK and browser type-check, and ML-DSA smoke test
-make demo     # fresh Friendbot account, real migration and rejection checks on Testnet
-make web      # local browser demo at http://127.0.0.1:4173
+git clone https://github.com/claudiolucio/quasitra.git
+cd quasitra
+make setup
+make web
 ```
 
-The web app shows the contract address and balance from Testnet and asks for confirmation before signing. To reproduce the automated browser walkthrough, run `make build` and `npm run web:testnet` with Chromium installed. Set `CHROMIUM_PATH` if the executable is not at `/usr/bin/chromium`. This test also uses Testnet and creates disposable accounts.
-
-The project page includes an overview, the interactive demo (`#demo`), and [references](docs/REFERENCES.md) (`#references`). For static hosting, `make build` followed by `npm run web:build` produces the site and its WASM in `dist/`. The public site is hosted on Cloudflare Pages via Direct Upload.
-
-### Reproduce M1 manually
+Open [http://127.0.0.1:4173/#demo](http://127.0.0.1:4173/#demo). No environment variables or API keys are needed. The demo generates disposable keys in memory and uses Testnet Friendbot to fund the fee payer and, in the browser, a separate demo recipient. The fee payer then funds the new contract with **2 test XLM**. No real funds or wallet connection are needed.
 
 ```bash
-set -euo pipefail
-rustup target add wasm32v1-none
-npm ci
-node scripts/verify-mldsa.mjs --local
-stellar contract build --locked
-
-# Use a fresh CLI configuration for disposable Testnet credentials.
-umask 077
-D=$(mktemp -d)
-stellar --config-dir "$D" keys generate quasitra-m1 --network testnet --fund
-CONTRACT_ID=$(stellar --config-dir "$D" contract deploy \
-  --wasm target/wasm32v1-none/release/mldsa_verifier.wasm --optimize=false \
-  --source-account quasitra-m1 --network testnet)
-stellar --config-dir "$D" keys secret quasitra-m1 \
-  | node scripts/verify-mldsa.mjs "$CONTRACT_ID"
+make demo  # fresh Testnet deployment, three spending modes, migrations and rejection checks
+make test  # Rust formatting and tests, TypeScript check, local ML-DSA positive/negative checks
 ```
 
-The script generates a fresh ML-DSA-65 key in memory and prints the rejection diagnostic, resource estimate, and confirmed verification transaction. The CLI config directory contains a Testnet secret; keep it outside the repository.
+**Online prerequisites:** the public Stellar Testnet RPC and Friendbot must be reachable; the demo checks that the RPC reports Protocol 30. If `stellar` is missing, verify `stellar --version` in the shell where you run Make. If port 4173 is occupied, stop the existing local process or run `npm exec vite -- --host 127.0.0.1 --port 4175` after `make build`. If Friendbot is rate-limited or RPC is unavailable, retry once service recovers. If a sent transaction’s confirmation is uncertain, check its explorer link when available; the lab avoids repeating an uncertain custody operation. Testnet resets can invalidate old accounts and historical explorer links.
 
-### Reproduce M2
+## Why this matters
 
-Use the same prerequisites and workspace build from above, then run:
+Custody addresses can be embedded in allowlists, payment workflows, and reconciliation systems. Replacing an account just to change cryptography can require moving assets and updating those integrations. The [Full Orbit organizers’ December 2026 overview](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) reports that tokenized funds and treasuries on Stellar surpassed **$5 billion**. That is ecosystem context, not QUASITRA adoption.
+
+Sufficiently capable quantum computers could undermine classical signatures. Institutions can plan and test transition controls before that threat materializes. QUASITRA targets asset managers, tokenized-fund operators, stablecoin treasuries, custodians, and developers of long-lived financial applications. The proposed benefit is continuity for **compatible** integrations; signing clients still need to support the updated policy. No customer adoption or market validation is claimed.
+
+## How it works
+
+| Account mode | Credentials required for asset transfers |
+|---|---|
+| Classical | Ed25519 |
+| Hybrid | Ed25519 **and** ML-DSA-65 |
+| Post-Quantum | ML-DSA-65 |
+
+```mermaid
+stateDiagram-v2
+    [*] --> Classical: Constructor registers both signer keys
+    Classical --> Hybrid: Ed25519 + ML-DSA-65
+    Hybrid --> PostQuantum: Ed25519 + ML-DSA-65
+```
+
+Both transitions verify both signatures over the same host-defined digest. They change the mode in place: **one contract address, zero asset transfers required during migration**. The contract rejects skipped, repeated or reverse transitions. Deployment proves possession of the pre-registered ML-DSA-65 key. Existing Stellar **G-addresses cannot convert in place**; adopting QUASITRA requires a compatible account deployment and may require initial asset movement.
+
+[ML-DSA (NIST FIPS 204)](https://csrc.nist.gov/pubs/fips/204/final) defines the signature scheme. [Stellar CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) adds native verification in Protocol 30. QUASITRA defines the account’s transition and spending policy. The [official Stellar ML-DSA account example](https://github.com/stellar/soroban-examples/tree/main/ml_dsa_account) uses a fixed ML-DSA policy; QUASITRA demonstrates two irreversible policy changes on one account.
+
+## Threat Lab
+
+In **Guided Experience**, create a treasury, spend with the copied classical key, migrate to Hybrid, repeat the copied-key attempt, try a downgrade, migrate to Post-Quantum, then pay with the post-quantum key. The operation panel shows credentials required and provided, policy, observed balances and transaction status. Rejected simulations do not have a submitted transaction hash.
+
+**Developer Mode** runs the same operations with an editable demo command and chronological terminal. It shows the host authorization digest, successful simulation resource budgets, rejection diagnostics and explorer links. Commands control the browser demo, not a system shell. Reset creates a new account; it never rewinds the old account’s policy.
+
+## Architecture and security
+
+```mermaid
+flowchart LR
+    Browser["Threat Lab: guided or developer view"] --> SDK["Shared TypeScript SDK"]
+    CLI["CLI scenario (make demo)"] --> SDK
+    SDK -->|"record auth → sign locally → enforce"| RPC["Stellar Testnet RPC"]
+    RPC --> SAC["Stellar Asset Contract: transfer and balance"]
+    SAC -->|"requires custody authorization"| Account["QUASITRA contract: __check_auth"]
+    RPC -->|"migrate(target)"| Account
+    Account --> Host["Protocol 30 host: Ed25519 / ML-DSA verification"]
+```
+
+- [`contracts/quasitra-account`](contracts/quasitra-account/) checks a single recognized authorization context: the account’s migration or a transfer from the account using its configured asset. [`contracts/mldsa-verifier`](contracts/mldsa-verifier/) is the standalone interoperability proof.
+- [`packages/quasitra-sdk`](packages/quasitra-sdk/) checks the recorded invocation before signing and uses real Testnet simulation before submission. Keys stay in the local process or browser; Cloudflare serves static files.
+- The host binds authorization to invocation arguments, network, nonce and expiry. The adversarial tests cover wrong keys, missing signatures, malformed signatures, changed transfer arguments, replay, expiry, mixed/nested authorization, and reinitialization. The separate **Ed25519 fee payer cannot authorize custody by itself**.
+
+See [architecture](docs/ARCHITECTURE.md), [security invariants](docs/SECURITY_INVARIANTS.md), and the [threat model](docs/THREAT_MODEL.md).
+
+## Verifiable Testnet evidence
+
+From a browser run against the public deployment, contract [`CDLBMXES3FBLPZIC5MCUPO65TJDFEECMAOFFRHTM2COMN6Q3ZSTUJZEH`](https://lab.stellar.org/r/testnet/contract/CDLBMXES3FBLPZIC5MCUPO65TJDFEECMAOFFRHTM2COMN6Q3ZSTUJZEH):
+
+| Action | Evidence |
+|---|---|
+| Copied Ed25519 key spends in Classical | [Confirmed · ledger 6279009](https://stellar.expert/explorer/testnet/tx/b86b05eed356351b17272789015ce78a7099a259dfa2f5ae9664ada29974ded5) |
+| Classical → Hybrid | [Confirmed · ledger 6279010](https://stellar.expert/explorer/testnet/tx/faa6566612fa57bdc531a3639c9b8fee7f38f151ce5be2854c86fe7d1e5340e2) |
+| Repeat with copied key; attempt downgrade | Simulation-only rejections `Auth, InvalidAction` and `Contract, #3` at ledger 6279010 |
+| Hybrid → Post-Quantum | [Confirmed · ledger 6279012](https://stellar.expert/explorer/testnet/tx/778dea70a60af85f9dd49c8c2da5e93ce81df1561146b65ba54666e335797ebc) |
+| Post-Quantum custody payment | [Confirmed · ledger 6279013](https://stellar.expert/explorer/testnet/tx/b7393d447364d727f32c7e3c65f2362b1e470db2a988732dbc1135d21dffab86) |
+
+The two migrations preserved the address and **1.8 XLM** balance. The intentional example payments reduced it from 2 to 1.6 XLM. [Full execution log](docs/STATUS.md) · [Standalone ML-DSA verification transaction](https://stellar.expert/explorer/testnet/tx/8c4af17a261963baf70f76af4fe7a13a489ae471f56f586458c0f8b93f6916fb).
+
+## Testing and deployment
 
 ```bash
-set -euo pipefail
-umask 077
-D=$(mktemp -d)
-stellar --config-dir "$D" keys generate quasitra-m2 --network testnet --fund
-stellar --config-dir "$D" keys secret quasitra-m2 \
-  | node --experimental-strip-types scripts/test-account.mjs target/wasm32v1-none/release/quasitra_account.wasm
+make build
+npm run web:testnet   # Chromium + real Stellar Testnet transactions
+npm run web:build     # static output and compiled account WASM in dist/
 ```
 
-The script deploys a fresh contract, checks rejection of a modified PQ registration proof, funds the contract with 2 test XLM, and transfers 1 test XLM with the registered Classical key. It checks that missing authorization and a signature from the fee payer are rejected and leave the balance unchanged.
+Set `CHROMIUM_PATH` only if Chromium is not at `/usr/bin/chromium`; set `WEB_TEST_URL=https://quasitra.pages.dev/` to run the browser test against the live site. One browser test deliberately aborts the first Friendbot request to verify failure and retry; all passing protocol operations and authorization rejections use real Testnet RPC.
 
-### Reproduce M3
+The live site uses Cloudflare Pages Direct Upload. Build the Rust WASM **before** bundling the frontend. The project does not auto-deploy on pushes. [Milestone reproduction commands](docs/REPRODUCE.md).
 
-Use the same build and disposable Testnet identity as for M2. The migration scenario deploys a new account each time:
+## Implemented, planned and out of scope
 
-```bash
-set -o pipefail
-stellar --config-dir "$D" keys secret quasitra-m2 \
-  | node --experimental-strip-types scripts/test-account.mjs target/wasm32v1-none/release/quasitra_account.wasm --migration
-cargo test --workspace --locked
-```
+**Implemented:** same-address policy transitions, asset transfers using the configured Stellar Asset Contract, downgrade resistance, disposable Testnet sessions, and CLI/browser verification.
 
-The Testnet scenario makes one transfer in each mode and checks that each migration preserves the address and balance. It also checks that bad signatures, skipped or reversed transitions, replay, expired authorization, changed transfer arguments and nested mixed authorization are rejected. The M2 deployment used a prior immutable WASM; reproduce M3 with a fresh deployment.
+**Planned:** institutional approvals, multi-account operations, and controlled delegated authorization. These are product directions, not capabilities in the current prototype.
 
-## Submission evidence
-See [STATUS.md](docs/STATUS.md) for Testnet deployments, confirmed transactions, simulation rejections, and limitations.
+**Limitations:** Testnet only, unaudited, no signer rotation, recovery or upgrade endpoint. Losing a required key can permanently prevent spending or migration; closing or refreshing a demo tab discards its keys. One configured asset per demo account, tested with native XLM. No guarantee of compatibility with all custody systems or protection for Stellar consensus, legacy accounts, or network-wide quantum security.
 
-## Optional extensions
-Verified source publication and restricted operational delegation are stretch goals, not implemented features. See docs/STRETCH_GOALS.md.
+## References
+
+[Project bibliography and cross-chain comparison](docs/REFERENCES.md) · [Full Orbit rules and judging](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules)
+
+## License
+
+The public source repository does not yet have a project license. Apache-2.0 is proposed and requires maintainer approval. Dependency licenses are unchanged.

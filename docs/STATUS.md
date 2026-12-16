@@ -19,7 +19,7 @@ For each run record date, commit, versions, network, commands, actual outputs, c
 
 Implementation commit `a4592d3`, published to [claudiolucio/quasitra](https://github.com/claudiolucio/quasitra).
 
-Follow the exact build, funding, deployment and invocation commands in [README.md](../README.md#how-to-run). `cargo generate-lockfile`, `npm install`, `npm ci`, `cargo fmt --all --check`, and `stellar contract build --locked` succeeded. CLI build exported only `verify` and produced a 558-byte WASM with SHA-256 `e88cc7659037ad977bdf234adef10c8033215fea5cf2aff79bbcae95ba0b43a3`.
+Follow the exact build, funding, deployment and invocation commands in [REPRODUCE.md](REPRODUCE.md#m1-native-ml-dsa-65-verification). `cargo generate-lockfile`, `npm install`, `npm ci`, `cargo fmt --all --check`, and `stellar contract build --locked` succeeded. CLI build exported only `verify` and produced a 558-byte WASM with SHA-256 `e88cc7659037ad977bdf234adef10c8033215fea5cf2aff79bbcae95ba0b43a3`.
 
 - Verified the Rust SDK’s `Env::crypto().ml_dsa_65_verify` API in installed `soroban-sdk 30.0.0` and the JS signing API in installed `@noble/post-quantum 0.8.0`. The contract calls the native host function with pure FIPS 204 ML-DSA-65 and an empty context. Stellar JS SDK `17.4.0` encoded the arguments as byte `ScVal`s, simulated, assembled and submitted the valid invocation.
 - `node scripts/verify-mldsa.mjs --local` accepted the original and rejected a one-bit mutation in the signature; public key 1,952 bytes, signature 3,309 bytes.
@@ -46,7 +46,7 @@ Horizon independently confirmed the owner's deployment transaction [`75ff1c54b5c
 
 ## M2 — Classical smart-account transfer on Testnet
 
-Reproduce with the [README commands](../README.md#reproduce-m2). Used the same pinned SDKs, CLI `30.0.1` and Testnet RPC. `cargo fmt --all --check`, `git diff --check`, `stellar contract build --locked`, and the M1 local check passed. The first account build caught an unavailable `Vec::to_array` API; using the installed SDK's `len` and `get` resolved it. The workspace build reproduced the M1 hash and generated the 6,174-byte account WASM, SHA-256 `12289bacc8cf3a1a06f53a3ed8168b68088de5a1f104b0f6024423ff1ca3a2f9`.
+Reproduce with the [milestone commands](REPRODUCE.md#m2-classical-account-transfer). Used the same pinned SDKs, CLI `30.0.1` and Testnet RPC. `cargo fmt --all --check`, `git diff --check`, `stellar contract build --locked`, and the M1 local check passed. The first account build caught an unavailable `Vec::to_array` API; using the installed SDK's `len` and `get` resolved it. The workspace build reproduced the M1 hash and generated the 6,174-byte account WASM, SHA-256 `12289bacc8cf3a1a06f53a3ed8168b68088de5a1f104b0f6024423ff1ca3a2f9`.
 
 The constructor registers immutable Ed25519 and ML-DSA-65 keys. The native host validates the PQ proof over `QUASITRA/REGISTER-PQ/v1 || network_id || classical_public_key`; the proof does not authorize transfers. For Classical spending, `__check_auth` verifies Ed25519 over the host-provided `Hash<32>` and permits only one transfer context for the configured asset from the contract's own address. The client records the invocation using Testnet RPC and uses JS SDK `authorizeEntry` to produce a byte `ScVal` over the authorization digest, then re-simulates in enforce mode before submitting. The fee payer signs the envelope separately. Smart Account Kit is not a dependency.
 
@@ -66,7 +66,7 @@ The constructor registers immutable Ed25519 and ML-DSA-65 keys. The native host 
 
 ## M3 — irreversible signer migration on Testnet
 
-Reproduce with the [README commands](../README.md#reproduce-m3). `cargo test --workspace --locked` passed the finite state transition property test, covering every pair of supported modes and representative invalid modes. `stellar contract build --locked` produced the 7,336-byte account WASM with SHA-256 `a8911e522fd12a9bc1e074018d4587b2136ad7f3c70f2e125426a5fec6d47e73`. The M1 verifier hash remained unchanged.
+Reproduce with the [milestone commands](REPRODUCE.md#m3-and-m4-authorization-migration). `cargo test --workspace --locked` passed the finite state transition property test, covering every pair of supported modes and representative invalid modes. `stellar contract build --locked` produced the 7,336-byte account WASM with SHA-256 `a8911e522fd12a9bc1e074018d4587b2136ad7f3c70f2e125426a5fec6d47e73`. The M1 verifier hash remained unchanged.
 
 The authorization hook requires Ed25519 for Classical transfers, both Ed25519 and ML-DSA-65 for Hybrid transfers, and ML-DSA-65 for PostQuantum transfers. Both migration calls require both signatures over the same host authorization digest. The contract accepts exactly one recognized authorization context, and the mode can only advance `0 → 1 → 2`. The script uses Testnet RPC recording and enforcement; the fee payer signs only transaction envelopes for successful custody calls.
 

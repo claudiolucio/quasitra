@@ -14,8 +14,10 @@ Dates are targets, not guarantees. Submit by Dec 28; confirm official deadline/t
 
 Go/no-go: if M1 fails, investigate SDK/XDR/version mismatch before changing scope. If M2/M3 slips, cut dashboard and benchmarks first, preserve real demo and security tests. Do not ship a mocked success path.
 
-Official deadline supplied by the project owner: Dec 29, 2026, 17:00 UTC-3. Internal submission target remains Dec 28. Solo eligibility still requires rules confirmation.
+The [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) allow solo entrants subject to eligibility conditions, and list Dec 29, 2026, 20:00 UTC (17:00 UTC-3) as the deadline. Internal submission target remains Dec 28. Video is optional for eligibility; the owner's license choice and final DoraHacks submission remain separate decisions.
 
 Optional S1 (Registry) and S2 (delegation) are defined in STRETCH_GOALS.md; neither is a dependency of M7. Prioritize S1, and only attempt S2 on a separate branch after core gates pass. Freeze features by Dec 26; leave Dec 27–28 for verification and submission.
 
 M0 supplement: record CLI 30.0.1, Rust SDK 30.0.0, JS SDK 17.4.0 and Node >=22.12 (or document deviations), check live network limits, and configure Stellar Skills/Raven where supported. M3: add property tests for monotonic migration and adversarial authorization contexts. M7: document resource versions and reproducibility. Optional tooling failures must not block core gates.
+
+M8 (approved submission polish): baseline inspection → product positioning → Guided Experience and Developer Mode → submission docs → clean build, live Testnet checks, responsive and deployment verification. No contract policy changes.
