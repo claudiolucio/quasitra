@@ -32,7 +32,9 @@ try {
   }
 
   const text = (selector) => page.locator(selector).textContent();
-  await page.getByRole('button', { name: 'Create practice treasury' }).click();
+  const prompt = page.locator('#command');
+  assert.equal(await prompt.inputValue(), 'account create');
+  await prompt.press('Enter');
   await result('Account ready on Testnet.');
   const address = await text('#account');
   assert.match(address, /^C[A-Z2-7]{55}$/);
@@ -45,39 +47,44 @@ try {
   await page.locator('.page-nav a[aria-current="page"][href="#demo"]').waitFor();
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '2 XLM');
-  await page.locator('#pay').click();
+  await prompt.fill('transfer --signer unknown');
+  await prompt.press('Enter');
+  assert.match(await text('#status'), /command is unavailable/);
+  await prompt.fill('transfer --signer owner');
+  await prompt.press('Enter');
   await page.getByRole('button', { name: 'Cancel' }).click();
   assert.equal(await text('#balance'), '2 XLM');
 
-  assert.equal(await text('#guide-action'), 'Try the copied key');
+  await prompt.fill('transfer --signer copied-key');
   await confirm('#guide-action');
   await result('Classical-key transfer confirmed on Testnet.');
   assert.equal(await text('#balance'), '1.8 XLM');
-  assert.equal(await text('#guide-action'), 'Switch to Hybrid');
+  assert.equal(await prompt.inputValue(), 'migrate --to hybrid');
   await confirm('#guide-action');
   await result('Migration to Hybrid confirmed on Testnet.');
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'Hybrid');
-  assert.equal(await text('#guide-action'), 'Retry the copied key');
+  assert.equal(await prompt.inputValue(), 'transfer --signer copied-key');
   await confirm('#guide-action');
   await result('Classical-key attempt rejected in simulation; no transaction was sent.');
-  assert.equal(await text('#guide-action'), 'Try going back');
+  assert.equal(await prompt.inputValue(), 'migrate --to classical');
   await confirm('#guide-action');
   await result('Downgrade rejected in simulation; no transaction was sent.');
   assert.equal(await text('#balance'), '1.8 XLM');
 
-  assert.equal(await text('#guide-action'), 'Switch to the new key');
+  assert.equal(await prompt.inputValue(), 'migrate --to postquantum');
   await confirm('#guide-action');
   await result('Migration to PostQuantum confirmed on Testnet.');
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'PostQuantum');
-  assert.equal(await text('#guide-action'), 'Review a payment');
+  assert.equal(await prompt.inputValue(), 'transfer --signer owner');
   await confirm('#guide-action');
   await result('Treasury payment confirmed on Testnet.');
   assert.equal(await text('#balance'), '1.6 XLM');
   const terminal = page.getByRole('log', { name: 'Testnet activity' });
+  assert.equal(await terminal.locator('[data-kind="command"]').filter({ hasText: 'migrate --to hybrid' }).count(), 1);
   const treasuryLog = await terminal.locator('li').filter({ hasText: 'Treasury payment:' })
     .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-kind')));
   assert.deepEqual(treasuryLog, ['pending', 'confirmed']);

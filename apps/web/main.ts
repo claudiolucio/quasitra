@@ -32,6 +32,8 @@ const downgrade = element<HTMLButtonElement>('#downgrade');
 const guideTitle = element('#guide-title');
 const guideCopy = element('#guide-copy');
 const guideAction = element<HTMLButtonElement>('#guide-action');
+const commandForm = element<HTMLFormElement>('#command-form');
+const commandInput = element<HTMLInputElement>('#command');
 const rule = element('#rule');
 const timeline = document.querySelectorAll('.timeline li');
 const navigation = document.querySelectorAll<HTMLAnchorElement>('.page-nav a');
@@ -62,7 +64,7 @@ function xlm(stroops: bigint) {
   return `${whole}${fraction ? `.${fraction}` : ''} XLM`;
 }
 
-type EventKind = 'step' | 'pending' | 'confirmed' | 'blocked' | 'error';
+type EventKind = 'command' | 'step' | 'pending' | 'confirmed' | 'blocked' | 'error';
 
 function evidence(text: string, hash?: string, kind: EventKind = 'step') {
   const atLatest = events.scrollHeight - events.scrollTop - events.clientHeight < 24;
@@ -110,52 +112,53 @@ function guideStep(): [string, string, string, HTMLButtonElement] {
   if (!demo) return [
     '1 · Start with a practice treasury',
     'Create a treasury with 2 test XLM and two keys: the original key and a new one.',
-    'Create practice treasury', start,
+    'account create', start,
   ];
   if (demo.mode === 0 && !demo.copiedKeyWorked && !attack.disabled) return [
     '2 · See what a copied key can do',
     'Pretend someone copied the original key. Right now that key alone can approve a payment.',
-    'Try the copied key', attack,
+    'transfer --signer copied-key', attack,
   ];
   if (demo.mode === 0) return [
     '3 · Make payments require both keys',
     'Approve the change with both keys. The money stays where it is; only the approval rule changes.',
-    'Switch to Hybrid', migrate,
+    'migrate --to hybrid', migrate,
   ];
   if (demo.mode === 1 && !demo.copiedKeyBlocked && !attack.disabled) return [
     '4 · Try the same copied key again',
     'The treasury still has the same address. Check whether the copied key can spend now that both keys are required.',
-    'Retry the copied key', attack,
+    'transfer --signer copied-key', attack,
   ];
   if (demo.mode === 1 && !demo.triedDowngrade) return [
     '5 · Try turning the old rule back on',
     'Check if someone can undo the security upgrade. This attempt only checks the network rule; it does not send a transaction.',
-    'Try going back', downgrade,
+    'migrate --to classical', downgrade,
   ];
   if (demo.mode === 1) return [
     '6 · Retire the original key',
     'Use both keys one last time to switch the treasury to the new key only.',
-    'Switch to the new key', migrate,
+    'migrate --to postquantum', migrate,
   ];
   if (!demo.paidWithNewKey && !pay.disabled) return [
     '7 · Pay with the new key only',
     'Send 0.2 test XLM normally. The treasury no longer needs the original key to approve a payment.',
-    'Review a payment', pay,
+    'transfer --signer owner', pay,
   ];
   return [
     'The treasury has changed its approval rule',
     'Its address stayed the same. Only the demo payments changed the balance. Start over with a new treasury to replay the story.',
-    'Start a new demo', start,
+    'account reset', start,
   ];
 }
 
 function renderGuide() {
-  const [title, description, label, button] = guideStep();
+  const [title, description, command, button] = guideStep();
   if (!busy) {
     guideTitle.textContent = title;
     guideCopy.textContent = description;
-    guideAction.textContent = label;
+    commandInput.value = command;
   }
+  commandInput.disabled = busy;
   guideAction.disabled = busy || button.disabled;
   if (demo) {
     rule.textContent = [
@@ -210,6 +213,7 @@ function approve(fields: Record<string, string>, label = 'Sign with demo keys') 
 }
 
 start.addEventListener('click', async () => {
+  const command = demo ? 'account reset' : 'account create';
   if (demo && !await approve({
     Action: 'Create a new disposable account',
     Effect: 'The old account remains on Testnet, but this tab will discard its keys.',
@@ -219,6 +223,7 @@ start.addEventListener('click', async () => {
     demo = undefined;
     events.replaceChildren();
     render();
+    evidence(command, undefined, 'command');
     evidence('Preparing a fresh treasury and disposable keys.');
     const session = createSession(undefined, ({ label, status, hash, ledger }) => {
       const kind = status === 'SUCCESS' ? 'confirmed' : status === 'PENDING' || status === 'DUPLICATE' ? 'pending' : 'error';
@@ -257,6 +262,7 @@ async function paymentAction(threat: boolean) {
     Authorization: authorization,
   })) return;
   await run('Checking authorization on Testnet…', async () => {
+    evidence(threat ? 'transfer --signer copied-key' : 'transfer --signer owner', undefined, 'command');
     evidence(`Preparing ${xlm(payment)} transfer in ${modes[mode]} mode · ${authorization}.`);
     const recording = await session.record(wallet.transfer(payment, recipient));
     const signer = threat ? session.ed : [session.ed, session.hybrid, session.pq][mode];
@@ -291,6 +297,7 @@ async function migrationAction(reverse: boolean) {
     Authorization: reverse ? 'Testnet policy check' : 'Ed25519 + ML-DSA-65',
   }, reverse ? 'Simulate downgrade' : undefined)) return;
   await run('Checking migration policy on Testnet…', async () => {
+    evidence(`migrate --to ${modes[target].toLowerCase()}`, undefined, 'command');
     if (reverse) {
       evidence(`Simulating ${modes[mode]} → ${modes[target]} without submitting a transaction.`);
       const sim = await session.simulate(await session.build(wallet.migrate(target)), 'record');
@@ -319,5 +326,25 @@ pay.addEventListener('click', () => void paymentAction(false));
 attack.addEventListener('click', () => void paymentAction(true));
 migrate.addEventListener('click', () => void migrationAction(false));
 downgrade.addEventListener('click', () => void migrationAction(true));
-guideAction.addEventListener('click', () => guideStep()[3].click());
+commandForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const command = commandInput.value.trim().toLowerCase().split(/\s+/).join(' ');
+  const mode = demo?.mode;
+  const actions = new Map<string, HTMLButtonElement>([
+    [demo ? 'account reset' : 'account create', start],
+    ['transfer --signer copied-key', attack],
+    ['transfer --signer owner', pay],
+  ]);
+  if (mode !== undefined) {
+    if (mode < 2) actions.set(`migrate --to ${modes[mode + 1].toLowerCase()}`, migrate);
+    if (mode > 0) actions.set(`migrate --to ${modes[mode - 1].toLowerCase()}`, downgrade);
+  }
+  const action = actions.get(command);
+  if (action && !action.disabled) {
+    action.click();
+  } else {
+    status.textContent = `That command is unavailable at this step. Try: ${guideStep()[2]}`;
+  }
+});
 render();

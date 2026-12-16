@@ -45,6 +45,14 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .demo-link:hover { background: var(--paper); }
 .demo-link:focus-visible { outline-color: var(--paper); }
 .project-actions { margin: 1rem 0 1.4rem; }
+.article-body { max-width: 72ch; }
+.article-body > section { margin: 1.5rem 0; padding-top: .25rem; border-top: 1px solid var(--border); }
+.article-body > section > p:not(.section-label) { margin: .6rem 0; color: var(--muted); }
+.article-method { padding-left: 1.4rem; }
+.article-method li { margin: .35rem 0; padding-left: .25rem; }
+.experiment-note { margin: 1.25rem 0 .4rem; padding: .85rem 1rem; background: var(--panel); border-left: 3px solid var(--accent); }
+.experiment-note h3 { font: 700 1.22rem/1.3 Georgia, serif; margin: 0 0 .4rem; }
+.experiment-note .project-actions { margin-bottom: .3rem; }
 .project-section { margin-top: 1.6rem; scroll-margin-top: 1rem; }
 .project-section:focus { outline: none; }
 .project-section > p:not(.section-label) { max-width: 72ch; }
@@ -67,6 +75,13 @@ a { color: var(--accent); text-underline-offset: .2em; }
   background: var(--panel);
 }
 .guide > div { flex: 1 1 25rem; }
+.command-form { flex: 1 1 100%; }
+.command-form label { display: block; color: var(--paper); font-weight: 700; }
+.command-form small { color: var(--muted); }
+.command-line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; background: #050505; border: 1px solid var(--border); padding: .35rem .55rem; margin: .35rem 0; }
+.command-line span { color: var(--accent); font: 700 1rem var(--mono); }
+.command-line input { flex: 1 1 11rem; min-width: 0; background: #050505; border: 0; color: var(--paper); padding: .5rem; font: .9rem var(--mono); }
+.command-line button { margin: 0; }
 .guide h2 { margin-top: .4rem; }
 .guide p { max-width: 65ch; color: var(--muted); }
 .badge { color: var(--accent); }
@@ -93,6 +108,8 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .timeline [aria-current="step"] { border-color: var(--accent); color: var(--accent); }
 .timeline [aria-current="step"]::before { content: "● "; }
 .rule { color: var(--muted); margin-bottom: 1rem; }
+.manual-actions { margin: .85rem 0; }
+.manual-actions summary { cursor: pointer; width: fit-content; color: var(--muted); }
 
 button {
   font: 700 .875rem/1.35 system-ui, sans-serif;

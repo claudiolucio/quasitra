@@ -21,21 +21,57 @@
         <p class="thesis">Same address. Same assets. New keys.</p>
         <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
         <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
-        <p class="project-actions"><a class="demo-link" href="#demo">Open the interactive demo →</a></p>
-        <h2>What the experiment shows</h2>
-        <p>The original key works on its own at first. After the first migration, both keys are required. After the second, only the new key can approve payments. Both migrations require both keys and leave the treasury’s address and balance unchanged.</p>
-        <p>Run the experiment yourself or <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">read the test method and results</a>.</p>
+
+        <div class="article-body">
+          <section aria-labelledby="problem-title">
+            <p class="section-label">01 / Problem</p>
+            <h2 id="problem-title">A treasury address is part of how people work</h2>
+            <p>Payment systems, partners, and records may all point to the same treasury address. Moving funds to a new address to change its security can disrupt those arrangements. We wanted to see if a smart account could change who can approve a payment while keeping the address it already uses.</p>
+          </section>
+
+          <section aria-labelledby="method-title">
+            <p class="section-label">02 / Method</p>
+            <h2 id="method-title">Try the same key before and after the change</h2>
+            <p>We give a practice treasury two keys, then act as someone who has copied only the original one. The treasury advances through three approval rules:</p>
+            <ol class="article-method">
+              <li><strong>Classical.</strong> The original key can approve a payment on its own.</li>
+              <li><strong>Hybrid.</strong> Both keys must approve. The copied key alone should now fail.</li>
+              <li><strong>PostQuantum.</strong> The new key alone can approve. The original key no longer grants spending permission.</li>
+            </ol>
+            <aside class="experiment-note">
+              <h3>Run this experiment yourself</h3>
+              <p>Follow the commands one at a time. Each step explains what to expect, and the live terminal shows how Stellar Testnet responds.</p>
+              <p class="project-actions"><a class="demo-link" href="#demo">Open the interactive demo →</a></p>
+            </aside>
+          </section>
+
+          <section aria-labelledby="findings-title">
+            <p class="section-label">03 / Findings and scope</p>
+            <h2 id="findings-title">The permission changed. The treasury stayed put.</h2>
+            <p>On Testnet, the copied key worked in Classical mode and was rejected in Hybrid mode. A payment using only the new key was confirmed in PostQuantum mode. Each migration preserved the treasury’s address and balance; only the example payments changed the balance.</p>
+            <p>The experiment changes authorization for a smart account. The separate account that pays network fees still uses Ed25519. Read the <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">test method and transactions</a> or see <a href="#references">how other chains approach post-quantum signing</a>.</p>
+          </section>
+        </div>
       </section>
       <section id="demo" class="project-section" aria-labelledby="demo-title" tabindex="-1" hidden>
       <p class="section-label">Interactive demo</p>
       <h1 id="demo-title" class="view-title">Try the copied-key experiment</h1>
+      <p>Read the current step, run the command, and watch the network’s response. You’ll only use test XLM, and the next command is suggested based on what happened.</p>
       <section class="guide" aria-labelledby="guide-title">
         <div>
           <span class="badge">01 / Run the experiment</span>
           <h2 id="guide-title">Start with a practice treasury</h2>
           <p id="guide-copy">We'll create a treasury with 2 test XLM. Then you'll see what a copied key can do before and after a security upgrade.</p>
         </div>
-        <button id="guide-action">Create practice treasury</button>
+        <form id="command-form" class="command-form">
+          <label for="command">Demo command</label>
+          <div class="command-line">
+            <span aria-hidden="true">❯</span>
+            <input id="command" name="command" type="text" value="account create" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="command-help">
+            <button id="guide-action" type="submit">Run command</button>
+          </div>
+          <small id="command-help">The next command is filled in for you. Press Enter or click Run command. These commands control the demo in this tab.</small>
+        </form>
       </section>
       <p class="section-label">02 / Observe the treasury</p>
       <section class="summary" aria-label="Treasury status">
@@ -49,7 +85,9 @@
         <li>PostQuantum <small>New key required</small></li>
       </ol>
       <p id="rule" class="rule">Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.</p>
-      <div class="panels">
+      <details class="manual-actions">
+        <summary>Manual controls</summary>
+        <div class="panels">
         <section>
           <p class="section-label">Control</p>
           <h2>Treasury</h2>
@@ -65,7 +103,8 @@
           <button id="attack" disabled>Review Classical-key attempt</button>
           <button id="downgrade" disabled>Review downgrade attempt</button>
         </section>
-      </div>
+        </div>
+      </details>
       <p id="status" role="status" aria-live="polite">Create a disposable account to begin.</p>
       <section class="terminal" aria-labelledby="evidence">
         <div class="terminal-bar">
