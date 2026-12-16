@@ -8,25 +8,30 @@
   <body>
     <main>
       <header class="site-header">
-        <div class="masthead"><span>QUASITRA / Research demo</span><span>Stellar Testnet · Protocol 30</span></div>
+        <div class="masthead"><span>QUASITRA / Stellar Hacks: Full Orbit 2026</span><span>Stellar Testnet · Protocol 30</span></div>
         <nav class="page-nav" aria-label="Project sections">
           <a href="#overview" aria-current="page">Project</a>
-          <a href="#demo">Interactive demo</a>
+          <a href="#demo">Threat Lab</a>
+          <a href="#protocol">Protocol</a>
           <a href="#references">References</a>
         </nav>
       </header>
       <section id="overview" class="project-section" aria-labelledby="project-title" tabindex="-1">
-        <p class="eyebrow">An experiment in cryptographic migration</p>
-        <h1 id="project-title">QUASITRA</h1>
+        <p class="eyebrow">Post-quantum transition infrastructure</p>
+        <h1 id="project-title" class="product-title">Your cryptography evolves.<br>Your assets stay.</h1>
         <p class="thesis">Same address. Same assets. New keys.</p>
-        <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
+        <p class="abstract">QUASITRA lets compatible Stellar smart accounts transition from classical to hybrid to post-quantum authorization while keeping their address, assets and address-based integrations.</p>
+        <p class="project-actions"><a class="demo-link" href="#demo">Launch Threat Lab</a> <a class="secondary-link" href="#protocol">Explore Protocol</a></p>
+        <ul class="product-facts"><li><strong>3</strong> authorization modes</li><li><strong>1</strong> persistent account identity</li><li><strong>0</strong> asset transfers during migration</li></ul>
+        <p class="scope-note">Applies to accounts deployed with QUASITRA. Existing Stellar G-addresses do not convert in place; adoption requires initial setup and may require moving assets.</p>
         <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
 
         <div class="article-body">
           <section aria-labelledby="problem-title">
             <p class="section-label">01 / Problem</p>
-            <h2 id="problem-title">A treasury address is part of how people work</h2>
-            <p>Payment systems, partners, and records may all point to the same treasury address. Moving funds to a new address to change its security can disrupt those arrangements. We wanted to see if a smart account could change who can approve a payment while keeping the address it already uses.</p>
+            <h2 id="problem-title">A treasury address is part of its operations</h2>
+            <p>The <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail">Full Orbit organizers</a> reported that tokenized funds and treasuries on Stellar surpassed $5 billion in their December 2026 year-in-review. Payment systems, counterparties, allowlists and records may all depend on the same account address. Replacing it can require moving assets and updating those systems.</p>
+            <p>A sufficiently capable quantum computer could undermine classical digital signatures. Planning the transition early gives operators time to test controls while existing systems still work. <a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md">Stellar Protocol 30</a> makes native ML-DSA verification available to contracts, so the account can enforce the new rule on-chain.</p>
           </section>
 
           <section aria-labelledby="method-title">
@@ -46,24 +51,76 @@
           </section>
 
           <section aria-labelledby="findings-title">
-            <p class="section-label">03 / Findings and scope</p>
+            <p class="section-label">03 / Result</p>
             <h2 id="findings-title">The permission changed. The treasury stayed put.</h2>
             <p>On Testnet, the copied key worked in Classical mode and was rejected in Hybrid mode. A payment using only the new key was confirmed in PostQuantum mode. Each migration preserved the treasury’s address and balance; only the example payments changed the balance.</p>
             <p>The experiment changes authorization for a smart account. The separate account that pays network fees still uses Ed25519. Read the <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">test method and transactions</a> or see <a href="#references">how other chains approach post-quantum signing</a>.</p>
           </section>
+          <section aria-labelledby="institutions-title">
+            <p class="section-label">04 / Institutional relevance</p>
+            <h2 id="institutions-title">Keep the account independent of one algorithm</h2>
+            <p>Crypto-agility means being able to change the cryptography an account relies on. QUASITRA demonstrates one built-in transition for compatible accounts; it does not allow arbitrary algorithm changes.</p>
+            <ul class="article-method">
+              <li><strong>Asset managers and tokenized fund operators:</strong> preserve compatible records and systems that already point to the custody address.</li>
+              <li><strong>Stablecoin treasuries:</strong> plan the change in signing policy without an asset transfer solely for migration.</li>
+              <li><strong>Institutional custodians:</strong> test that the original credential alone cannot spend or downgrade the account after migration.</li>
+              <li><strong>Financial application developers:</strong> integrate a persistent contract identity and explicitly handle changes to signing workflows.</li>
+            </ul>
+            <p><strong>Available today:</strong> one configured asset per account, two pre-registered keys, on-chain transitions and Testnet evidence. <strong>Future work:</strong> institutional policies, multiple-account operations and delegated authorization. No customer validation or production integrations are claimed.</p>
+          </section>
+        </div>
+      </section>
+      <section id="protocol" class="project-section" aria-labelledby="protocol-title" tabindex="-1" hidden>
+        <p class="section-label">Protocol</p>
+        <h1 id="protocol-title" class="view-title">Change authorization, not the account</h1>
+        <div class="protocol-comparison">
+          <section aria-labelledby="replacement-title">
+            <h2 id="replacement-title">Account replacement</h2>
+            <ol class="protocol-flow">
+              <li><strong>Classical account</strong><small>Address A</small></li>
+              <li><strong>Transfer assets</strong><small>Move balances</small></li>
+              <li><strong>New PQ account</strong><small>Address B</small></li>
+            </ol>
+          </section>
+          <section aria-labelledby="persistent-title">
+            <h2 id="persistent-title">QUASITRA migration</h2>
+            <ol class="protocol-flow">
+              <li><strong>Classical</strong><small>Ed25519</small></li>
+              <li><strong>Hybrid</strong><small>Ed25519 + ML-DSA-65</small></li>
+              <li><strong>Post-Quantum</strong><small>ML-DSA-65</small></li>
+            </ol>
+            <p class="identity-line">One contract address · unchanged asset balance during both transitions</p>
+          </section>
+        </div>
+        <div class="article-body">
+          <h2>What the contract enforces</h2>
+          <p>Only Classical → Hybrid and Hybrid → Post-Quantum are allowed. Both require the two registered keys signing the same host authorization digest. Skipped, repeated and reverse transitions are rejected. Transfers follow the current mode and are limited to the configured asset’s transfer context.</p>
+          <h2>Three layers, three roles</h2>
+          <ul class="article-method">
+            <li><strong>ML-DSA</strong> is a standardized signature algorithm (<a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204</a>).</li>
+            <li><strong>Stellar Protocol 30</strong> provides native verification through CAP-0087.</li>
+            <li><strong>QUASITRA</strong> defines when Ed25519 and ML-DSA-65 are required. The official Stellar ML-DSA account example uses one fixed policy; QUASITRA demonstrates a one-way transition between three policies.</li>
+          </ul>
+          <p>This is a Testnet prototype, not a production custody system or proof that the entire Stellar network is quantum-safe. The fee payer still uses Ed25519. The prototype has no signer recovery or upgrade endpoint.</p>
+          <p><a href="#demo">Launch Threat Lab →</a> · <a href="#references">Compare related work</a></p>
         </div>
       </section>
       <section id="demo" class="project-section" aria-labelledby="demo-title" tabindex="-1" hidden>
-      <p class="section-label">Interactive demo</p>
-      <h1 id="demo-title" class="view-title">Try the copied-key experiment</h1>
-      <p>Read the current step, run the command, and watch the network’s response. You’ll only use test XLM, and the next command is suggested based on what happened.</p>
+      <p class="section-label">Live Stellar Testnet</p>
+      <h1 id="demo-title" class="view-title">Threat Lab</h1>
+      <p>Watch a copied key go from working to blocked, then pay with the new key. The demo creates disposable keys; you never enter your own.</p>
+      <fieldset class="experience-switch"><legend>Demo view</legend>
+        <label><input type="radio" name="experience" value="guided" checked> Guided Experience</label>
+        <label><input type="radio" name="experience" value="developer"> Developer Mode</label>
+      </fieldset>
       <section class="guide" aria-labelledby="guide-title">
         <div>
           <span class="badge">01 / Run the experiment</span>
           <h2 id="guide-title">Start with a practice treasury</h2>
           <p id="guide-copy">We'll create a treasury with 2 test XLM. Then you'll see what a copied key can do before and after a security upgrade.</p>
         </div>
-        <form id="command-form" class="command-form">
+        <button id="guided-next" type="button">Create demo treasury</button>
+        <form id="command-form" class="command-form" hidden>
           <label for="command">Demo command</label>
           <div class="command-line">
             <span aria-hidden="true">❯</span>
@@ -106,7 +163,13 @@
         </div>
       </details>
       <p id="status" role="status" aria-live="polite">Create a disposable account to begin.</p>
-      <section class="terminal" aria-labelledby="evidence">
+      <section id="operation" class="operation" aria-labelledby="operation-title" hidden>
+        <h2 id="operation-title">Latest operation</h2>
+        <dl id="operation-fields"></dl>
+        <p id="operation-explanation"></p>
+        <a id="operation-link" hidden></a>
+      </section>
+      <section class="terminal" aria-labelledby="evidence" hidden>
         <div class="terminal-bar">
           <h2 id="evidence"><span>03 /</span> Live Testnet activity</h2>
           <span id="terminal-state">Waiting</span>

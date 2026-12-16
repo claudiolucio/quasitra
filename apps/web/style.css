@@ -57,6 +57,25 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .project-section:focus { outline: none; }
 .project-section > p:not(.section-label) { max-width: 72ch; }
 .view-title { font-size: clamp(2.05rem, 6vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin-bottom: 1rem; }
+.product-title { font-size: clamp(2.7rem, 7.4vw, 5.8rem); }
+.secondary-link { display: inline-block; margin-left: .65rem; }
+.product-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; padding: 0; list-style: none; max-width: 72ch; }
+.product-facts li { border-top: 1px solid var(--border); padding-top: .4rem; }
+.product-facts strong { font: 700 1.35rem var(--mono); color: var(--accent); display: block; }
+.scope-note { color: var(--muted); font-size: .88rem; }
+.protocol-comparison > section, .operation { border: 1px solid var(--border); padding: 1rem; margin: 1rem 0; }
+.protocol-flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.protocol-flow li { background: var(--panel); padding: .55rem; overflow-wrap: anywhere; }
+.protocol-flow li:not(:last-child)::after { content: "→"; display: block; color: var(--accent); }
+.protocol-flow small { display: block; color: var(--muted); }
+.identity-line { border-top: 2px solid var(--accent); padding-top: .4rem; }
+.experience-switch { border: 0; padding: 0; margin: .8rem 0; }
+.experience-switch legend { font-weight: 700; }
+.experience-switch label { display: inline-block; margin-right: 1rem; }
+.experience-switch input { accent-color: var(--accent); }
+.operation dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.operation dl div { border-top: 1px solid var(--border); padding-top: .3rem; }
+.operation a { overflow-wrap: anywhere; }
 .reference-list { margin: 1rem 0; border-top: 1px solid var(--border); }
 .reference-list dt { margin-top: .8rem; }
 .reference-list dd { margin: .15rem 0 0; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
@@ -149,6 +168,7 @@ dd { margin: 0 0 .6rem; color: var(--muted); }
 
 footer { border-top: 1px solid var(--border); color: var(--muted); padding-top: .75rem; margin-top: 1.5rem; font-size: .875rem; }
 @media (max-width: 44rem) {
+  .operation dl { grid-template-columns: 1fr; }
   .page-nav a { padding-inline: .45rem; font-size: .875rem; }
   .summary, .panels { grid-template-columns: 1fr; }
   .timeline { gap: .35rem; }

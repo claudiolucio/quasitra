@@ -72,6 +72,9 @@ export function createSession(feePayer = Keypair.random(), onProgress: Progress 
     }
     const confirmed = await server.pollTransaction(sent.hash, { attempts: 30 });
     if (confirmed.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+      if (confirmed.status === rpc.Api.GetTransactionStatus.FAILED) {
+        onProgress({ label, status: confirmed.status, hash: sent.hash, ledger: confirmed.ledger });
+      }
       throw new Error(`${label}: confirmation ${confirmed.status} (${sent.hash})`);
     }
     onProgress({ label, status: confirmed.status, hash: sent.hash, ledger: confirmed.ledger });
@@ -156,10 +159,12 @@ export function createSession(feePayer = Keypair.random(), onProgress: Progress 
     return { unsigned, entry, ledger: simulation.latestLedger };
   }
 
-  const sign = (recording: Recording, signPayload: Signer, expiry = recording.ledger + 30) =>
-    authorizeEntry(recording.entry, async (_preimage, payload) => ({
-      signatureScVal: signPayload(payload),
-    }), expiry, network);
+  const sign = (recording: Recording, signPayload: Signer, expiry = recording.ledger + 30, onDigest?: (digest: Uint8Array) => void) =>
+    authorizeEntry(recording.entry, async (_preimage, payload) => {
+      const signatureScVal = signPayload(payload);
+      onDigest?.(payload);
+      return { signatureScVal };
+    }, expiry, network);
 
   function withAuth(tx: Transaction, auth: xdr.SorobanAuthorizationEntry) {
     const operation = tx.operations[0];
@@ -167,8 +172,8 @@ export function createSession(feePayer = Keypair.random(), onProgress: Progress 
     return build(Operation.invokeHostFunction({ func: operation.func, auth: [auth] }));
   }
 
-  const authorize = async (recording: Recording, signer: Signer, expiry?: number) =>
-    withAuth(recording.unsigned, await sign(recording, signer, expiry));
+  const authorize = async (recording: Recording, signer: Signer, expiry?: number, onDigest?: (digest: Uint8Array) => void) =>
+    withAuth(recording.unsigned, await sign(recording, signer, expiry, onDigest));
 
   return {
     payer, asset, prepare, fundTestAddress, build, simulate, submit, deployment, record, sign, withAuth, authorize,
