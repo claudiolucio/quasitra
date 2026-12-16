@@ -6,13 +6,13 @@ Rendered Autolith and the public QUASITRA site in Chromium at 1440 and 390 px. A
 
 ## The identity plate
 
-A chamfered double-outline plate is the fixed account boundary. Fine registration marks frame a deterministic stipple field. Inside, parallel rectangular traces represent the classical credential, a diagonal node lattice represents the post-quantum credential, and the two coexist in Hybrid. These are visual conventions, not diagrams of Ed25519 or ML-DSA mathematics. The same boundary path is reused across the hero, protocol comparison and live instrument.
+A single octagonal plate is the fixed account boundary. Inside, parallel bands represent the classical credential and a diamond field represents the post-quantum credential. Hybrid sets the patterns side by side so neither obscures the other. These are visual conventions, not diagrams of Ed25519 or ML-DSA mathematics. The same boundary path is reused across the hero, protocol comparison and live instrument.
 
 | Element | Convention |
 |---|---|
 | Typography | Georgia for editorial statements; system sans for prose; system monospace for figures, identifiers and instruments. |
-| Palette | Black ground, warm off-white for structure, existing lime accent for the new pattern and successful forward motion, amber for rejection. Patterns, text and stop marks carry the distinction without color. |
-| Texture | Small, deterministic SVG stipples and registration marks inside illustrations only. No noise behind text. |
+| Palette | Black ground, warm off-white for the printed plate, lime for successful forward motion, and amber for rejection. The live plate uses a dark fill so its outcome signals remain visible. Patterns, text and stop marks carry the distinction without color. |
+| Texture | A deterministic diamond field provides the print texture inside the plate. No grid, registration marks, or noise behind text. |
 | Composition | Asymmetric opening plate; numbered figure captions, wide protocol plates, and narrow prose. Thin rules instead of a uniform card grid. |
 | Motion | Short pattern fades after a selected or verified mode changes. In the live instrument, a route passes through or stops before the boundary only when the corresponding outcome is known. Pending uses a static dashed route; network errors use distinct text and no rejection mark. Reduced motion disables transitions and playback. |
 | Evidence | Conceptual selectors cannot send transactions. The live diagram reads the same browser state and operation receipt as the Threat Lab; architectural diagrams carry conceptual labels. |
