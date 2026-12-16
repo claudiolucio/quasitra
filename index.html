@@ -54,12 +54,25 @@
             <p class="section-label">03 / Result</p>
             <h2 id="findings-title">The permission changed. The treasury stayed put.</h2>
             <p>On Testnet, the copied key worked in Classical mode and was rejected in Hybrid mode. A payment using only the new key was confirmed in PostQuantum mode. Each migration preserved the treasury’s address and balance; only the example payments changed the balance.</p>
-            <figure class="walkthrough">
-              <video controls preload="none" aria-label="Narrated QUASITRA Testnet walkthrough">
-                <source src="/quasitra-demo.mp4" type="video/mp4">
-                <track src="/quasitra-demo.vtt" kind="captions" srclang="en" label="English" default>
-              </video>
-              <figcaption>115-second walkthrough using actual Testnet captures, with synthetic English narration and captions. <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/DEMO_SCRIPT.md">Read the transcript</a>.</figcaption>
+            <figure class="comparison-figure">
+              <figcaption><strong>Same copied key. Same 0.2 XLM request. Different result.</strong><br>Observed on Stellar Testnet with the same treasury.</figcaption>
+              <div class="outcome-grid">
+                <section class="outcome">
+                  <span class="section-label">Before migration · Classical</span>
+                  <h3>Transfer confirmed</h3>
+                  <p>One Ed25519 signature satisfied the spending rule.</p>
+                  <p class="outcome-value">2.0 → 1.8 XLM</p>
+                  <a href="https://stellar.expert/explorer/testnet/tx/67da76d80347e3a4aca15afee944e1a6d8faec004470aad7ffcc99978ea1a8fb">Confirmed transaction · ledger 6279312</a>
+                </section>
+                <section class="outcome outcome-blocked">
+                  <span class="section-label">After migration · Hybrid</span>
+                  <h3>Transfer blocked</h3>
+                  <p>The same key could not supply the required second signature.</p>
+                  <p class="outcome-value">1.8 → 1.8 XLM</p>
+                  <a href="https://github.com/claudiolucio/quasitra/blob/main/README.md#verifiable-testnet-evidence">Simulation only · ledger 6279313</a>
+                </section>
+              </div>
+              <p class="identity-line">Both outcomes came from <a href="https://lab.stellar.org/r/testnet/contract/CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N">one treasury address</a>. The migration itself did not debit the balance.</p>
             </figure>
             <p>The experiment changes authorization for a smart account. The separate account that pays network fees still uses Ed25519. Read the <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">test method and transactions</a> or see <a href="#references">how other chains approach post-quantum signing</a>.</p>
           </section>
@@ -85,9 +98,10 @@
             <h2 id="replacement-title">Account replacement</h2>
             <ol class="protocol-flow">
               <li><strong>Classical account</strong><small>Address A</small></li>
-              <li><strong>Transfer assets</strong><small>Move balances</small></li>
+              <li class="asset-step"><strong>Transfer assets</strong><small>Send from A to B</small></li>
               <li><strong>New PQ account</strong><small>Address B</small></li>
             </ol>
+            <p class="identity-line replacement-line">Two account addresses · assets move to the new account</p>
           </section>
           <section aria-labelledby="persistent-title">
             <h2 id="persistent-title">QUASITRA migration</h2>
@@ -96,7 +110,7 @@
               <li><strong>Hybrid</strong><small>Ed25519 + ML-DSA-65</small></li>
               <li><strong>Post-Quantum</strong><small>ML-DSA-65</small></li>
             </ol>
-            <p class="identity-line">One contract address · unchanged asset balance during both transitions</p>
+            <p class="identity-line">Address A at every step · zero asset transfers during migration</p>
           </section>
         </div>
         <div class="article-body">

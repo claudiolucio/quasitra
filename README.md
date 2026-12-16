@@ -5,7 +5,7 @@
 
 QUASITRA is transition infrastructure for compatible Stellar smart accounts. A treasury can adopt post-quantum authorization in stages while keeping its address and assets. Built for [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail); demonstrated on **Stellar Testnet, Protocol 30**.
 
-**[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Watch the 115-second walkthrough](https://quasitra.pages.dev/quasitra-demo.mp4) · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
+**[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
 
 ## How to run
 
