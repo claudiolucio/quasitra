@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4174, strictPort: true } });
+let browser;
+try {
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
+  });
+  const page = await browser.newPage();
+  page.setDefaultTimeout(120_000);
+  page.on('pageerror', (error) => console.error('Browser error:', error.message));
+  await page.goto('http://127.0.0.1:4174');
+
+  async function result(expected) {
+    await page.waitForFunction((expected) => {
+      const status = document.querySelector('#status')?.textContent ?? '';
+      return !document.querySelector('#start')?.disabled
+        && (status === expected || status.startsWith('Action failed:'));
+    }, expected);
+    const status = await page.locator('#status').textContent();
+    assert.equal(status, expected);
+    console.log(status);
+  }
+
+  async function confirm(selector) {
+    await page.locator(selector).click();
+    await page.locator('#confirm').click();
+  }
+
+  const text = (selector) => page.locator(selector).textContent();
+  await page.locator('#start').click();
+  await result('Account ready on Testnet.');
+  const address = await text('#account');
+  assert.match(address, /^C[A-Z2-7]{55}$/);
+  assert.equal(await text('#balance'), '2 XLM');
+  assert.equal(await text('#mode'), 'Classical');
+  await page.locator('#pay').click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  assert.equal(await text('#balance'), '2 XLM');
+
+  await confirm('#attack');
+  await result('Classical-key transfer confirmed on Testnet.');
+  assert.equal(await text('#balance'), '1.8 XLM');
+  await confirm('#migrate');
+  await result('Migration to Hybrid confirmed on Testnet.');
+  assert.equal(await text('#account'), address);
+  assert.equal(await text('#balance'), '1.8 XLM');
+  assert.equal(await text('#mode'), 'Hybrid');
+  await confirm('#attack');
+  await result('Classical-key attempt rejected in simulation; no transaction was sent.');
+  await confirm('#downgrade');
+  await result('Downgrade rejected in simulation; no transaction was sent.');
+  assert.equal(await text('#balance'), '1.8 XLM');
+
+  await confirm('#migrate');
+  await result('Migration to PostQuantum confirmed on Testnet.');
+  assert.equal(await text('#account'), address);
+  assert.equal(await text('#balance'), '1.8 XLM');
+  assert.equal(await text('#mode'), 'PostQuantum');
+  await confirm('#pay');
+  await result('Treasury payment confirmed on Testnet.');
+  assert.equal(await text('#balance'), '1.6 XLM');
+  console.log(`Verified account: ${address}`);
+  for (const event of await page.locator('#events li').all()) {
+    const link = event.locator('a');
+    console.log(await event.textContent(), await link.count() ? await link.getAttribute('href') : '');
+  }
+
+  await confirm('#start');
+  await result('Account ready on Testnet.');
+  const reset = await text('#account');
+  assert.match(reset, /^C[A-Z2-7]{55}$/);
+  assert.notEqual(reset, address);
+  assert.equal(await text('#mode'), 'Classical');
+  assert.equal(await text('#balance'), '2 XLM');
+  console.log(`Fresh reset account: ${reset}`);
+  for (const event of await page.locator('#events li').all()) {
+    const link = event.locator('a');
+    if (await link.count()) console.log(await event.textContent(), await link.getAttribute('href'));
+  }
+} finally {
+  await browser?.close();
+  await new Promise((resolve, reject) => server.httpServer.close((error) => error ? reject(error) : resolve()));
+}

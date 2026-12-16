@@ -1,5 +1,5 @@
 # Status
-M0–M3 passed on 2026-12-15. M4 has not started.
+M0–M5 passed in the Dec 15 session. M6 has not started.
 
 For each run record date, commit, versions, network, commands, actual outputs, contract IDs, transaction hashes or simulation diagnostics, test results, blockers and next action. Never record secret keys.
 
@@ -102,3 +102,42 @@ Actual rejection diagnostics (RPC simulation only; no failed transaction hashes)
 An earlier scenario run stopped on the expiry assertion: the host returns `Auth, InvalidInput`, not the generic `Auth, InvalidAction`. The final scenario uses the specific expiry and consumed-nonce codes. Files changed: `contracts/quasitra-account/src/lib.rs`, `scripts/test-account.mjs`, `README.md`, and this status log. No CI run or audit is claimed. The contract has no upgrade or recovery endpoint: M3 deployments start fresh and migration preserves that deployment's address, not the address of a previously deployed M2 instance.
 
 Regression checks: `cargo fmt --all --check`, `git diff --check`, `node --check scripts/test-account.mjs`, and `node scripts/verify-mldsa.mjs --local` passed. The default M2 scenario without `--migration` passed against the M3 WASM on a separate deployment (`CDAYFD755XBYS33EAKGUQVILVR57SYSYW5BGB3G5CFORNK43DNDRXDV4`); transfer `514058f43534da2ed8b4043b48057d6f0c6ecee1c895fb4cfe3ad80ac39d6641` confirmed at ledger `6271621`, and the balance changed from 20,000,000 to 10,000,000 stroops.
+
+## M4 — typed SDK and clean-checkout CLI
+
+`git clone --no-hardlinks . "$D"` of commit `e5ccaeb`, followed by `make -C "$D" setup test demo`, passed with the M0 toolchain. The initial local clone attempted a hard link across filesystems; the retry copied the objects. `npm ci`, Rust tests, TypeScript checking, M1 local signing and the locked WASM build succeeded. The SDK checks that RPC-recorded custody authorization matches the requested top-level invocation before signing. `make demo` generates all keys in memory, funds the fee payer with Friendbot, and prints confirmed hashes and simulation-only rejections.
+
+Fresh account: `CD6N2764UMCGWSP6OH4OYABVUBXJDRPWIOXMTKNYSZVLSTALW6AXD3ZD`. Account balance finished at 1.4 XLM after three 0.2-XLM transfers; migration itself did not change the address or balance. The M3 negative scenario passed again (including `Auth, InvalidInput` for expiry and `Auth, ExistingValue` for replay).
+
+| Confirmed operation | Hash | Ledger |
+|---|---|---:|
+| Friendbot | `e43add1226ed34de325ac1d7843dc1da98d206e54bc69595f15299a6d9c20c1d` | 6271792 |
+| Upload | `be1b9d51fcbf714a8720ed2ce4c3ea82605c68d0d213bd4ee807874e3ab143cf` | 6271793 |
+| Deploy | `036a521d9e45748955289cf6c4fca060d9eac5f9b66294084145e285ab667579` | 6271794 |
+| Fund | `21d48d7414c16f4bc0d2a14aa73d423fa7141d0e4db78d31d09a69a504252298` | 6271795 |
+| Classical transfer | `3cbb24f0e6ef0e6073843b64b246e328b63cad13ba459250481eab915d649240` | 6271797 |
+| Hybrid migration | `706a6e66bbea4a37bef3136eac2bd15ef42db6a81da9528fbb3bb13e7ea9e5f5` | 6271798 |
+| Hybrid transfer | `9c0cd681796509c9168b663c04f632e247936ba66f1ca4f6bce8d3a598413e53` | 6271800 |
+| PostQuantum migration | `ea621642b6b6d61db7ca9635780c8906a4a96d8cd05bde8516a85e5912ce6a79` | 6271802 |
+| PostQuantum transfer | `37aa6ebe404cb1b99f818e29b73c8286d7bc4d8af956acab540ec4f24f3be9fb` | 6271803 |
+
+Files: `Makefile`, `packages/quasitra-sdk/index.ts`, `tsconfig.json`, `package.json`, `package-lock.json`, and `scripts/test-account.mjs`.
+
+## M5 — browser Threat Lab on Testnet
+
+`make build` followed by `npm run web:testnet` built the Vite bundle and passed the Playwright walk-through in headless Chromium `159.0.8154.58`. The Vite development route and its WASM also loaded in Chromium, and the final `make test` passed. The web app uses Vite and the shared TypeScript SDK directly, rather than the proposed Next.js layout: Testnet calls and signing run from the browser, with no backend receiving keys. The test checked cancellation, confirmed the Classical-key transfer, verified both migrations preserved the address and 1.8 XLM balance, checked the Classical-key and downgrade simulation rejections at ledger `6271837` (`Auth, InvalidAction` and `Contract, #3` respectively), confirmed a PQ-only custody payment resulting in 1.6 XLM, and reset to a fresh Classical account with 2 XLM.
+
+Original account: `CCY2GG72TZ6UXXD7QXQP2VXCMVHXEDY6V23V5CSRQW7YD4UYSGAXRDP5`. Reset account: `CCL5BRIMEGYUFNHX7ENIUGH4GNEJ6OPVGJI2MQQV76R3OJBH5WNZ53BO`. The test log also prints the Friendbot and WASM upload hashes for both accounts.
+
+| Browser transaction | Hash | Confirmed ledger |
+|---|---|---:|
+| Deploy | `40c68e9c6ecc356ec37183d1633672311675fec937d4041aa702df43c7f9b8bb` | 6271834 |
+| Fund | `2b8e1b39f3f9aa98308d117aed6852d2accba837c09b959676ac74c83ba11190` | 6271835 |
+| Classical-key transfer | `0b37399de5b0414063cca427042c58f21778318a46cb8b5db9ea2af8587389d9` | 6271836 |
+| Hybrid migration | `36b4403cdcd859260675eb77b63d41ce50cff690cb70eea06896dc4aa929eb37` | 6271837 |
+| PostQuantum migration | `c083dadfc924d606b42e79ebec94efba2a7fa88267f49ec1f56b5fd42211ff43` | 6271839 |
+| PostQuantum transfer | `4ce680379d7ada5dffb4e91f3350a53bda26527f735980acf3e3523ef8158e9d` | 6271840 |
+| Reset deploy | `5b534b97ea6deffff4e1b24ebd3bf019f14cc2e86260103a5a27e2aef0895f1e` | 6271844 |
+| Reset fund | `e33782ed4ff68dc052ddaf7a84b4dbcd9df93bb502f95aa224554adacaec041c` | 6271845 |
+
+The first browser test stopped because its wait condition could read the previous action's status before the dialog callback ran; the passing run waits for the new action's result. The bundle build warns that its largest minified JS chunk is about 603 kB (131 kB gzip). Files: `index.html`, `apps/web/`, `scripts/test-web.mjs`, `.gitignore`, `Makefile`, `tsconfig.json`, `package.json`, `package-lock.json`, `packages/quasitra-sdk/index.ts`, `README.md`, and this log. This is a local web demo against live Testnet; public hosting and the video are pending.

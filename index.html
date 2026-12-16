@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QUASITRA · Stellar Testnet</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="badge">Stellar Testnet · Protocol 30</span>
+        <h1>QUASITRA</h1>
+        <p>Same assets. Same address. A new cryptographic future.</p>
+      </header>
+      <section class="summary" aria-label="Treasury status">
+        <div><span>Contract address</span><a id="account">Not deployed</a></div>
+        <div><span>Treasury balance</span><strong id="balance">—</strong></div>
+        <div><span>Authorization mode</span><strong id="mode">—</strong></div>
+      </section>
+      <ol class="timeline" aria-label="Migration timeline">
+        <li>Classical <small>Ed25519</small></li>
+        <li>Hybrid <small>Ed25519 + ML-DSA-65</small></li>
+        <li>PostQuantum <small>ML-DSA-65</small></li>
+      </ol>
+      <div class="panels">
+        <section>
+          <h2>Treasury</h2>
+          <p>Deploy a fresh account funded with 2 test XLM, then sign a payment or advance its authorization policy.</p>
+          <button id="start">Create Testnet account</button>
+          <button id="pay" disabled>Review 0.2 XLM payment</button>
+          <button id="migrate" disabled>Review next migration</button>
+        </section>
+        <section>
+          <h2>Threat Lab</h2>
+          <p>Try spending with the original Ed25519 key. In Classical mode an allowed attempt sends 0.2 test XLM to a separate demo recipient; later modes should reject it.</p>
+          <button id="attack" disabled>Review Classical-key attempt</button>
+          <button id="downgrade" disabled>Review downgrade attempt</button>
+        </section>
+      </div>
+      <p id="status" role="status" aria-live="polite">Create a disposable account to begin.</p>
+      <section aria-labelledby="evidence">
+        <h2 id="evidence">Testnet evidence</h2>
+        <ol id="events" aria-live="polite"></ol>
+      </section>
+      <footer>Keys stay in this tab’s memory. Reloading or resetting discards them; there is no recovery. The transaction fee payer remains Ed25519. Use test XLM only.</footer>
+    </main>
+    <dialog id="review">
+      <form method="dialog">
+        <h2>Review Testnet action</h2>
+        <dl id="intent"></dl>
+        <button value="cancel">Cancel</button>
+        <button id="confirm" value="confirm">Sign with demo keys</button>
+      </form>
+    </dialog>
+    <script type="module" src="/apps/web/main.ts"></script>
+  </body>
+</html>

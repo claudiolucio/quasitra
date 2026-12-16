@@ -41,9 +41,13 @@ export function createSession(feePayer = Keypair.random(), onProgress: Progress 
       throw new Error('This demo requires Stellar Testnet Protocol 30');
     }
     if (fund) {
-      const result = await server.fundAddress(payer.toString());
-      onProgress({ label: 'Friendbot funding', status: result.status, hash: result.txHash, ledger: result.ledger });
+      await fundTestAddress(payer);
     }
+  }
+
+  async function fundTestAddress(address: Address) {
+    const result = await server.fundAddress(address.toString());
+    onProgress({ label: 'Friendbot funding', status: result.status, hash: result.txHash, ledger: result.ledger });
   }
 
   async function build(operation: Invoke) {
@@ -167,7 +171,7 @@ export function createSession(feePayer = Keypair.random(), onProgress: Progress 
     withAuth(recording.unsigned, await sign(recording, signer, expiry));
 
   return {
-    payer, asset, prepare, build, simulate, submit, deployment, record, sign, withAuth, authorize,
+    payer, asset, prepare, fundTestAddress, build, simulate, submit, deployment, record, sign, withAuth, authorize,
     ed, pq, hybrid, hybridSignature, feePayerSigner: edSignature(feePayer),
     destroy: () => secretKey.fill(0),
   };

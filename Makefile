@@ -1,4 +1,4 @@
-.PHONY: setup test build demo
+.PHONY: setup test build demo web
 
 setup:
 	rustup target add wasm32v1-none
@@ -15,3 +15,6 @@ build:
 
 demo: build
 	node --experimental-strip-types scripts/test-account.mjs target/wasm32v1-none/release/quasitra_account.wasm --migration --fresh
+
+web: build
+	npm run web

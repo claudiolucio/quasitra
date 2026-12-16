@@ -5,6 +5,7 @@ node_modules/
 target/
 .next/
 coverage/
+/dist/
 *.pem
 *.key
 .stellar/
