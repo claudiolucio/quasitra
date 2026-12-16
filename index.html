@@ -47,9 +47,13 @@
         </section>
       </div>
       <p id="status" role="status" aria-live="polite">Create a disposable account to begin.</p>
-      <section aria-labelledby="evidence">
-        <h2 id="evidence">Testnet evidence</h2>
-        <ol id="events" aria-live="polite"></ol>
+      <section class="terminal" aria-labelledby="evidence">
+        <div class="terminal-bar">
+          <h2 id="evidence">Live Testnet activity</h2>
+          <span id="terminal-state">Waiting</span>
+        </div>
+        <p class="terminal-help">Follow each request as it happens. Simulations check the rules without sending a transaction.</p>
+        <ol id="events" role="log" aria-label="Testnet activity" tabindex="0"></ol>
       </section>
       <footer>Keys stay in this tab’s memory. Reloading or resetting discards them; there is no recovery. The transaction fee payer remains Ed25519. Use test XLM only.</footer>
     </main>

@@ -19,6 +19,7 @@ const account = element<HTMLAnchorElement>('#account');
 const balance = element('#balance');
 const mode = element('#mode');
 const events = element('#events');
+const terminalState = element('#terminal-state');
 const status = element('#status');
 const review = element<HTMLDialogElement>('#review');
 const intent = element('#intent');
@@ -43,9 +44,20 @@ function xlm(stroops: bigint) {
   return `${whole}${fraction ? `.${fraction}` : ''} XLM`;
 }
 
-function evidence(text: string, hash?: string) {
+type EventKind = 'step' | 'pending' | 'confirmed' | 'blocked' | 'error';
+
+function evidence(text: string, hash?: string, kind: EventKind = 'step') {
+  const atLatest = events.scrollHeight - events.scrollTop - events.clientHeight < 24;
   const entry = document.createElement('li');
-  entry.textContent = text;
+  entry.dataset.kind = kind;
+  const time = document.createElement('time');
+  const now = new Date();
+  time.dateTime = now.toISOString();
+  time.textContent = now.toLocaleTimeString([], { hour12: false });
+  const tag = document.createElement('span');
+  tag.className = 'terminal-tag';
+  tag.textContent = kind.toUpperCase();
+  entry.append(time, ' ', tag, ' ', text);
   if (hash) {
     const link = document.createElement('a');
     link.href = `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`;
@@ -54,7 +66,8 @@ function evidence(text: string, hash?: string) {
     link.rel = 'noopener noreferrer';
     entry.append(link);
   }
-  events.prepend(entry);
+  events.append(entry);
+  if (atLatest) events.scrollTop = events.scrollHeight;
 }
 
 function render() {
@@ -144,6 +157,7 @@ async function refresh(current: Demo) {
 async function run(pending: string, action: () => Promise<string>) {
   if (busy) return;
   busy = true;
+  terminalState.textContent = 'Working…';
   status.textContent = pending;
   render();
   try {
@@ -151,10 +165,11 @@ async function run(pending: string, action: () => Promise<string>) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     status.textContent = `Action failed: ${message}`;
-    evidence(`Error: ${message}`);
+    evidence(message, undefined, 'error');
     if (demo) await refresh(demo).catch(() => {});
   } finally {
     busy = false;
+    terminalState.textContent = 'Idle';
     render();
   }
 }
@@ -186,15 +201,19 @@ start.addEventListener('click', async () => {
     demo = undefined;
     events.replaceChildren();
     render();
+    evidence('Preparing a fresh treasury and disposable keys.');
     const session = createSession(undefined, ({ label, status, hash, ledger }) => {
-      evidence(`${label}: ${status}${ledger === undefined ? '' : ` · ledger ${ledger}`}`, hash);
+      const kind = status === 'SUCCESS' ? 'confirmed' : status === 'PENDING' || status === 'DUPLICATE' ? 'pending' : 'error';
+      evidence(`${label}: ${status}${ledger === undefined ? '' : ` · ledger ${ledger}`}`, hash, kind);
     });
     try {
       const response = await fetch(new URL('../../target/wasm32v1-none/release/quasitra_account.wasm', import.meta.url));
       if (!response.ok) throw new Error(`Could not load account WASM (${response.status})`);
+      evidence('Requesting test XLM from Friendbot.');
       await session.prepare(true);
       const attacker = Address.fromString(Keypair.random().publicKey());
       await session.fundTestAddress(attacker);
+      evidence('Uploading the treasury contract and deploying a fresh account.');
       const wallet = await (await session.deployment(new Uint8Array(await response.arrayBuffer()))).deploy();
       await wallet.fund(20_000_000n);
       demo = { session, wallet, attacker, mode: await wallet.mode(), balance: await wallet.balance() };
@@ -220,13 +239,15 @@ async function paymentAction(threat: boolean) {
     Authorization: authorization,
   })) return;
   await run('Checking authorization on Testnet…', async () => {
+    evidence(`Preparing ${xlm(payment)} transfer in ${modes[mode]} mode · ${authorization}.`);
     const recording = await session.record(wallet.transfer(payment, recipient));
     const signer = threat ? session.ed : [session.ed, session.hybrid, session.pq][mode];
     const tx = await session.authorize(recording, signer);
+    evidence('Checking the signed request on Testnet before submission.');
     const simulation = await session.simulate(tx);
     if (rpc.Api.isSimulationError(simulation)) {
       if (!threat || !simulation.error.startsWith('HostError: Error(Auth,')) throw new Error(simulation.error);
-      evidence(`Classical-key attempt rejected in Testnet simulation · ledger ${simulation.latestLedger}: ${simulation.error}`);
+      evidence(`Classical-key attempt rejected in Testnet simulation · ledger ${simulation.latestLedger}: ${simulation.error}`, undefined, 'blocked');
       await refresh(current);
       current.copiedKeyBlocked = true;
       return 'Classical-key attempt rejected in simulation; no transaction was sent.';
@@ -253,16 +274,18 @@ async function migrationAction(reverse: boolean) {
   }, reverse ? 'Simulate downgrade' : undefined)) return;
   await run('Checking migration policy on Testnet…', async () => {
     if (reverse) {
+      evidence(`Simulating ${modes[mode]} → ${modes[target]} without submitting a transaction.`);
       const sim = await session.simulate(await session.build(wallet.migrate(target)), 'record');
       if (!rpc.Api.isSimulationError(sim) || !sim.error.startsWith('HostError: Error(Contract, #3)')) {
         throw new Error(rpc.Api.isSimulationError(sim) ? sim.error : 'Testnet accepted a downgrade in simulation');
       }
-      evidence(`Downgrade rejected in Testnet simulation · ledger ${sim.latestLedger}: ${sim.error}`);
+      evidence(`Downgrade rejected in Testnet simulation · ledger ${sim.latestLedger}: ${sim.error}`, undefined, 'blocked');
       await refresh(current);
       current.triedDowngrade = true;
       return 'Downgrade rejected in simulation; no transaction was sent.';
     }
     const previousBalance = await wallet.balance();
+    evidence(`Preparing ${modes[mode]} → ${modes[target]}. Both keys must approve this change.`);
     const recording = await session.record(wallet.migrate(target));
     await session.submit(`${modes[mode]} → ${modes[target]}`, await session.authorize(recording, session.hybrid));
     await refresh(current);

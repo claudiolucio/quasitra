@@ -31,8 +31,18 @@ dialog::backdrop { background: #000a; }
 dt { font-weight: bold; }
 dd { margin: 0 0 .6rem; }
 #status { color: #8cebd0; }
-#events { padding-left: 1.4rem; }
-#events li { margin: .4rem 0; overflow-wrap: anywhere; }
+.terminal { margin: 1rem 0; border: 1px solid #2c4057; border-radius: .75rem; background: #080d14; overflow: hidden; }
+.terminal-bar { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .6rem 1rem; background: #141f2d; }
+.terminal-bar h2 { margin: 0; font-size: 1rem; }
+#terminal-state { font-size: .82rem; color: #89edcd; }
+.terminal-help { margin: .6rem 1rem; color: #b3c3d7; }
+#events { margin: 0; padding: .65rem 1rem; list-style: none; min-height: 5rem; max-height: 19rem; overflow: auto; font: .84rem/1.55 ui-monospace, monospace; }
+#events li { margin: .3rem 0; overflow-wrap: anywhere; }
+#events li time { color: #b3c3d7; margin-right: .65rem; }
+.terminal-tag { display: inline-block; min-width: 8ch; margin-right: .55rem; color: #a9c6fb; }
+[data-kind="confirmed"] .terminal-tag { color: #89edcd; }
+[data-kind="blocked"] .terminal-tag, [data-kind="error"] .terminal-tag { color: #ffba86; }
+#events:empty::before { content: "Waiting for your first action…"; color: #b3c3d7; }
 footer { color: #b3c3d7; margin-top: 2rem; }
 @media (max-width: 42rem) {
   .summary, .panels, .timeline { grid-template-columns: 1fr; }

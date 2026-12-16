@@ -68,6 +68,14 @@ try {
   await confirm('#guide-action');
   await result('Treasury payment confirmed on Testnet.');
   assert.equal(await text('#balance'), '1.6 XLM');
+  const terminal = page.getByRole('log', { name: 'Testnet activity' });
+  const treasuryLog = await terminal.locator('li').filter({ hasText: 'Treasury payment:' })
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-kind')));
+  assert.deepEqual(treasuryLog, ['pending', 'confirmed']);
+  assert.equal(await terminal.locator('[data-kind="blocked"]').count(), 2);
+  assert.equal(await terminal.locator('[data-kind="blocked"] a').count(), 0);
+  assert.match(await terminal.locator('[data-kind="confirmed"] a').last().getAttribute('href'),
+    /^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[0-9a-f]{64}$/);
   console.log(`Verified account: ${address}`);
   for (const event of await page.locator('#events li').all()) {
     const link = event.locator('a');
