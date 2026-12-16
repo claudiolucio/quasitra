@@ -10,6 +10,11 @@ h1 { font-size: clamp(2.3rem, 7vw, 4rem); margin: .25rem 0; line-height: 1; }
 h2 { font-size: 1.2rem; margin-top: 0; }
 .badge { color: #89edcd; letter-spacing: .08em; text-transform: uppercase; }
 .summary, .panels, .timeline { display: grid; gap: .8rem; margin: 1rem 0; }
+.guide { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid #42776f; border-radius: .75rem; background: #102823; }
+.guide > div { flex: 1 1 26rem; }
+.guide h2, .guide p { margin: .3rem 0; }
+.guide button { background: #8cebd0; color: #102823; font-weight: 700; }
+.rule { color: #b3c3d7; }
 .summary { grid-template-columns: 2fr 1fr 1fr; }
 .summary div, .panels section, .timeline li, dialog { background: #141f2d; border: 1px solid #2c4057; border-radius: .75rem; padding: 1rem; }
 .summary span, .timeline small { display: block; color: #b3c3d7; }

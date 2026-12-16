@@ -4,7 +4,10 @@ import './style.css';
 
 type Session = ReturnType<typeof createSession>;
 type Wallet = Awaited<ReturnType<Awaited<ReturnType<Session['deployment']>>['deploy']>>;
-type Demo = { session: Session; wallet: Wallet; attacker: Address; mode: Mode; balance: bigint };
+type Demo = {
+  session: Session; wallet: Wallet; attacker: Address; mode: Mode; balance: bigint;
+  copiedKeyWorked?: boolean; copiedKeyBlocked?: boolean; triedDowngrade?: boolean; paidWithNewKey?: boolean;
+};
 
 function element<T extends HTMLElement>(selector: string): T {
   const node = document.querySelector<T>(selector);
@@ -25,6 +28,10 @@ const pay = element<HTMLButtonElement>('#pay');
 const migrate = element<HTMLButtonElement>('#migrate');
 const attack = element<HTMLButtonElement>('#attack');
 const downgrade = element<HTMLButtonElement>('#downgrade');
+const guideTitle = element('#guide-title');
+const guideCopy = element('#guide-copy');
+const guideAction = element<HTMLButtonElement>('#guide-action');
+const rule = element('#rule');
 const timeline = document.querySelectorAll('.timeline li');
 const payment = 2_000_000n;
 let demo: Demo | undefined;
@@ -65,6 +72,69 @@ function render() {
     if (index === demo?.mode) item.setAttribute('aria-current', 'step');
     else item.removeAttribute('aria-current');
   });
+  renderGuide();
+}
+
+function guideStep(): [string, string, string, HTMLButtonElement] {
+  if (!demo) return [
+    '1 · Start with a practice treasury',
+    'Create a treasury with 2 test XLM and two keys: the original key and a new one.',
+    'Create practice treasury', start,
+  ];
+  if (demo.mode === 0 && !demo.copiedKeyWorked && !attack.disabled) return [
+    '2 · See what a copied key can do',
+    'Pretend someone copied the original key. Right now that key alone can approve a payment.',
+    'Try the copied key', attack,
+  ];
+  if (demo.mode === 0) return [
+    '3 · Make payments require both keys',
+    'Approve the change with both keys. The money stays where it is; only the approval rule changes.',
+    'Switch to Hybrid', migrate,
+  ];
+  if (demo.mode === 1 && !demo.copiedKeyBlocked && !attack.disabled) return [
+    '4 · Try the same copied key again',
+    'The treasury still has the same address. Check whether the copied key can spend now that both keys are required.',
+    'Retry the copied key', attack,
+  ];
+  if (demo.mode === 1 && !demo.triedDowngrade) return [
+    '5 · Try turning the old rule back on',
+    'Check if someone can undo the security upgrade. This attempt only checks the network rule; it does not send a transaction.',
+    'Try going back', downgrade,
+  ];
+  if (demo.mode === 1) return [
+    '6 · Retire the original key',
+    'Use both keys one last time to switch the treasury to the new key only.',
+    'Switch to the new key', migrate,
+  ];
+  if (!demo.paidWithNewKey && !pay.disabled) return [
+    '7 · Pay with the new key only',
+    'Send 0.2 test XLM normally. The treasury no longer needs the original key to approve a payment.',
+    'Review a payment', pay,
+  ];
+  return [
+    'The treasury has changed its approval rule',
+    'Its address stayed the same. Only the demo payments changed the balance. Start over with a new treasury to replay the story.',
+    'Start a new demo', start,
+  ];
+}
+
+function renderGuide() {
+  const [title, description, label, button] = guideStep();
+  if (!busy) {
+    guideTitle.textContent = title;
+    guideCopy.textContent = description;
+    guideAction.textContent = label;
+  }
+  guideAction.disabled = busy || button.disabled;
+  if (demo) {
+    rule.textContent = [
+      'The original key (Ed25519) can approve payments by itself.',
+      'The original key (Ed25519) and the new key (ML-DSA-65) must both approve every payment.',
+      'Only the new key (ML-DSA-65) approves treasury payments. The separate network fee still uses Ed25519.',
+    ][demo.mode];
+  } else {
+    rule.textContent = 'Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.';
+  }
 }
 
 async function refresh(current: Demo) {
@@ -158,10 +228,13 @@ async function paymentAction(threat: boolean) {
       if (!threat || !simulation.error.startsWith('HostError: Error(Auth,')) throw new Error(simulation.error);
       evidence(`Classical-key attempt rejected in Testnet simulation · ledger ${simulation.latestLedger}: ${simulation.error}`);
       await refresh(current);
+      current.copiedKeyBlocked = true;
       return 'Classical-key attempt rejected in simulation; no transaction was sent.';
     }
     await session.submit(threat ? 'Classical-key transfer' : 'Treasury payment', tx);
     await refresh(current);
+    if (threat && mode === 0) current.copiedKeyWorked = true;
+    if (!threat && mode === 2) current.paidWithNewKey = true;
     return threat ? 'Classical-key transfer confirmed on Testnet.' : 'Treasury payment confirmed on Testnet.';
   });
 }
@@ -186,6 +259,7 @@ async function migrationAction(reverse: boolean) {
       }
       evidence(`Downgrade rejected in Testnet simulation · ledger ${sim.latestLedger}: ${sim.error}`);
       await refresh(current);
+      current.triedDowngrade = true;
       return 'Downgrade rejected in simulation; no transaction was sent.';
     }
     const previousBalance = await wallet.balance();
@@ -204,4 +278,5 @@ pay.addEventListener('click', () => void paymentAction(false));
 attack.addEventListener('click', () => void paymentAction(true));
 migrate.addEventListener('click', () => void migrationAction(false));
 downgrade.addEventListener('click', () => void migrationAction(true));
+guideAction.addEventListener('click', () => guideStep()[3].click());
 render();

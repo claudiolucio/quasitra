@@ -10,29 +10,38 @@
       <header>
         <span class="badge">Stellar Testnet · Protocol 30</span>
         <h1>QUASITRA</h1>
-        <p>Same assets. Same address. A new cryptographic future.</p>
+        <p>What if someone copied the key to your treasury? Try it with test money, then change the rules without moving the funds.</p>
       </header>
+      <section class="guide" aria-labelledby="guide-title">
+        <div>
+          <span class="badge">Guided demo</span>
+          <h2 id="guide-title">Start with a practice treasury</h2>
+          <p id="guide-copy">We'll create a treasury with 2 test XLM. Then you'll see what a copied key can do before and after a security upgrade.</p>
+        </div>
+        <button id="guide-action">Create practice treasury</button>
+      </section>
       <section class="summary" aria-label="Treasury status">
         <div><span>Contract address</span><a id="account">Not deployed</a></div>
         <div><span>Treasury balance</span><strong id="balance">—</strong></div>
         <div><span>Authorization mode</span><strong id="mode">—</strong></div>
       </section>
       <ol class="timeline" aria-label="Migration timeline">
-        <li>Classical <small>Ed25519</small></li>
-        <li>Hybrid <small>Ed25519 + ML-DSA-65</small></li>
-        <li>PostQuantum <small>ML-DSA-65</small></li>
+        <li>Classical <small>Original key required</small></li>
+        <li>Hybrid <small>Both keys required</small></li>
+        <li>PostQuantum <small>New key required</small></li>
       </ol>
+      <p id="rule" class="rule">Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.</p>
       <div class="panels">
         <section>
           <h2>Treasury</h2>
-          <p>Deploy a fresh account funded with 2 test XLM, then sign a payment or advance its authorization policy.</p>
+          <p>You're the owner here. Try a payment or change which keys can approve one.</p>
           <button id="start">Create Testnet account</button>
           <button id="pay" disabled>Review 0.2 XLM payment</button>
           <button id="migrate" disabled>Review next migration</button>
         </section>
         <section>
           <h2>Threat Lab</h2>
-          <p>Try spending with the original Ed25519 key. In Classical mode an allowed attempt sends 0.2 test XLM to a separate demo recipient; later modes should reject it.</p>
+          <p>Play someone who copied the original key. If it still works, 0.2 test XLM moves to a separate demo recipient. Then try the same thing after changing the rules.</p>
           <button id="attack" disabled>Review Classical-key attempt</button>
           <button id="downgrade" disabled>Review downgrade attempt</button>
         </section>

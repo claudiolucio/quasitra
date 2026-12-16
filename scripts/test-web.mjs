@@ -30,7 +30,7 @@ try {
   }
 
   const text = (selector) => page.locator(selector).textContent();
-  await page.locator('#start').click();
+  await page.getByRole('button', { name: 'Create practice treasury' }).click();
   await result('Account ready on Testnet.');
   const address = await text('#account');
   assert.match(address, /^C[A-Z2-7]{55}$/);
@@ -40,26 +40,32 @@ try {
   await page.getByRole('button', { name: 'Cancel' }).click();
   assert.equal(await text('#balance'), '2 XLM');
 
-  await confirm('#attack');
+  assert.equal(await text('#guide-action'), 'Try the copied key');
+  await confirm('#guide-action');
   await result('Classical-key transfer confirmed on Testnet.');
   assert.equal(await text('#balance'), '1.8 XLM');
-  await confirm('#migrate');
+  assert.equal(await text('#guide-action'), 'Switch to Hybrid');
+  await confirm('#guide-action');
   await result('Migration to Hybrid confirmed on Testnet.');
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'Hybrid');
-  await confirm('#attack');
+  assert.equal(await text('#guide-action'), 'Retry the copied key');
+  await confirm('#guide-action');
   await result('Classical-key attempt rejected in simulation; no transaction was sent.');
-  await confirm('#downgrade');
+  assert.equal(await text('#guide-action'), 'Try going back');
+  await confirm('#guide-action');
   await result('Downgrade rejected in simulation; no transaction was sent.');
   assert.equal(await text('#balance'), '1.8 XLM');
 
-  await confirm('#migrate');
+  assert.equal(await text('#guide-action'), 'Switch to the new key');
+  await confirm('#guide-action');
   await result('Migration to PostQuantum confirmed on Testnet.');
   assert.equal(await text('#account'), address);
   assert.equal(await text('#balance'), '1.8 XLM');
   assert.equal(await text('#mode'), 'PostQuantum');
-  await confirm('#pay');
+  assert.equal(await text('#guide-action'), 'Review a payment');
+  await confirm('#guide-action');
   await result('Treasury payment confirmed on Testnet.');
   assert.equal(await text('#balance'), '1.6 XLM');
   console.log(`Verified account: ${address}`);
@@ -68,7 +74,7 @@ try {
     console.log(await event.textContent(), await link.count() ? await link.getAttribute('href') : '');
   }
 
-  await confirm('#start');
+  await confirm('#guide-action');
   await result('Account ready on Testnet.');
   const reset = await text('#account');
   assert.match(reset, /^C[A-Z2-7]{55}$/);
