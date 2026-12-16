@@ -53,6 +53,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .reference-list dt { margin-top: .8rem; }
 .reference-list dd { margin: .15rem 0 0; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
 .reference-list dd span { font: 700 .72rem/1.4 var(--mono); text-transform: uppercase; color: var(--paper); display: block; margin-bottom: .15rem; }
+.research-note { border-left: 3px solid var(--accent); background: var(--panel); padding: .65rem 1rem; margin: 1rem 0 1.4rem; max-width: 72ch; }
 .abstract strong, footer strong { color: var(--paper); }
 
 .guide {

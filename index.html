@@ -79,8 +79,8 @@
       <section id="references" class="project-section" aria-labelledby="references-title" tabindex="-1" hidden>
         <p class="section-label">Related work</p>
         <h1 id="references-title" class="view-title">On-chain references</h1>
-        <h2>Post-quantum signatures beyond Stellar</h2>
-        <p>Networks are adopting post-quantum signatures in different places: account authorization, dedicated applications, or protocol experiments. These examples show what is already usable and what is still being tested.</p>
+        <h2>How other chains are adopting post-quantum signatures</h2>
+        <p>We compared where signatures are enforced, whether adoption is optional, and what is already live. This review puts QUASITRA’s account-level migration in context.</p>
         <dl class="reference-list">
           <dt><a href="https://algorand.co/blog/how-algorand-uses-post-quantum-signatures">Algorand · Falcon-1024 accounts</a></dt>
           <dd><span>Opt-in on Mainnet</span> Algorand v5.0.0 introduced native Falcon-1024 accounts on Mainnet in August 2026, following earlier Falcon-signed State Proofs and transactions.</dd>
@@ -91,6 +91,9 @@
           <dt><a href="https://ethereum.org/roadmap/security/quantum-resistance/">Ethereum · Post-quantum account roadmap</a></dt>
           <dd><span>Testing and roadmap</span> Ethereum is testing post-quantum accounts and plans to let wallets adopt new signature types. This is a migration direction, rather than an existing Mainnet capability.</dd>
         </dl>
+        <aside class="research-note" aria-label="Comparison takeaway">
+          <p><strong>What the comparison shows.</strong> There is no single migration pattern: Algorand offers opt-in accounts, QRL started with post-quantum signing, Solana has an application-level deployment, and Ethereum is testing account-level changes. QUASITRA explores a specific path on Stellar: an existing smart account requires both keys during migration, then accepts only the new key, while keeping its address and balance.</p>
+        </aside>
         <h2>What shaped QUASITRA on Stellar</h2>
         <p>These Stellar projects informed the account design, provide the asset used in the demo, or show alternative tooling we evaluated.</p>
         <dl class="reference-list">
