@@ -1,0 +1,11 @@
+[package]
+name = "quasitra-account"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+soroban-sdk = "=30.0.0"

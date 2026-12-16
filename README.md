@@ -6,7 +6,7 @@
 QUASITRA is a hackathon prototype of a crypto-agile Stellar smart account for institutional treasury migration from Ed25519 to hybrid and then ML-DSA-65 authorization. It targets Stellar Hacks: Full Orbit 2026. It preserves the address of an existing QUASITRA account, not a legacy G-address.
 
 ## Status
-M1 passed: a JavaScript-generated ML-DSA-65 signature was verified by a deployed Protocol 30 contract on Stellar Testnet. The Testnet host rejected a one-bit signature mutation in simulation. This milestone implements a standalone verifier; the smart account and migration remain planned. Not audited; never use real funds.
+M1 and M2 passed on Stellar Testnet Protocol 30. The standalone verifier accepted an ML-DSA-65 signature generated in JavaScript and rejected a one-bit mutation. The smart account registers an ML-DSA-65 key at deployment and uses Ed25519 to authorize XLM transfers in Classical mode. Migration remains planned. Not audited; never use real funds.
 
 ## How to run
 Read [AGENTS.md](AGENTS.md) and [the milestone plan](docs/MILESTONES.md). To reproduce M1, use Stellar CLI 30.0.1, Node.js 22.12+, and Rust with the `wasm32v1-none` target (tested with Rust 1.98.0). Dependencies are pinned in the lockfiles.
@@ -31,8 +31,23 @@ stellar --config-dir "$D" keys secret quasitra-m1 \
 
 The script generates a fresh ML-DSA-65 key in memory and prints the rejection diagnostic, resource estimate, and confirmed verification transaction. The CLI config directory contains a Testnet secret; keep it outside the repository.
 
+### Reproduce M2
+
+Use the same prerequisites and workspace build from above, then run:
+
+```bash
+set -euo pipefail
+umask 077
+D=$(mktemp -d)
+stellar --config-dir "$D" keys generate quasitra-m2 --network testnet --fund
+stellar --config-dir "$D" keys secret quasitra-m2 \
+  | node scripts/test-account.mjs target/wasm32v1-none/release/quasitra_account.wasm
+```
+
+The script deploys a fresh contract, checks rejection of a modified PQ registration proof, funds the contract with 2 test XLM, and transfers 1 test XLM with the registered Classical key. It checks that missing authorization and a signature from the fee payer are rejected and leave the balance unchanged.
+
 ## Submission evidence
-See [STATUS.md](docs/STATUS.md) for the Testnet deployment, verification transaction, simulation rejection, and limits. The rejection is evidence of signature verification, not smart-account authorization.
+See [STATUS.md](docs/STATUS.md) for Testnet deployments, confirmed transactions, simulation rejections, and limitations.
 
 ## Optional extensions
 Verified source publication and restricted operational delegation are stretch goals, not implemented features. See docs/STRETCH_GOALS.md.

@@ -1,5 +1,5 @@
 # Status
-M0 and M1 passed on 2026-12-15. Stopped for human review before M2.
+M0, M1 and M2 passed on 2026-12-15. M3 has not started.
 
 For each run record date, commit, versions, network, commands, actual outputs, contract IDs, transaction hashes or simulation diagnostics, test results, blockers and next action. Never record secret keys.
 
@@ -43,3 +43,23 @@ Cross-check: `curl -fsS "https://horizon-testnet.stellar.org/transactions/$hash"
 The project owner reproduced the README commands in a separate checkout with a fresh Friendbot identity. The terminal capture shows the same 558-byte WASM and SHA-256 as above, a new deployment, and rejection of a one-bit signature change at ledger `6271099` with `Error(Crypto, InvalidInput)`. The valid simulation again estimated 3,114,478 instructions and a minimum resource fee of 19,237 stroops.
 
 Horizon independently confirmed the owner's deployment transaction [`75ff1c54b5c9d89241ecb004d56f8bd33c251e5b7fc60cebc050776aa6e2a36d`](https://stellar.expert/explorer/testnet/tx/75ff1c54b5c9d89241ecb004d56f8bd33c251e5b7fc60cebc050776aa6e2a36d) at ledger `6271098` and verification transaction [`3d6ed038d82f390ca91d19d3ec43b7a4801f61d3f468d66a43f414385d9f1511`](https://stellar.expert/explorer/testnet/tx/3d6ed038d82f390ca91d19d3ec43b7a4801f61d3f468d66a43f414385d9f1511) at ledger `6271100`. The terminal capture shows the confirmed return value `true`.
+
+## M2 — Classical smart-account transfer on Testnet
+
+Reproduce with the [README commands](../README.md#reproduce-m2). Used the same pinned SDKs, CLI `30.0.1` and Testnet RPC. `cargo fmt --all --check`, `git diff --check`, `stellar contract build --locked`, and the M1 local check passed. The first account build caught an unavailable `Vec::to_array` API; using the installed SDK's `len` and `get` resolved it. The workspace build reproduced the M1 hash and generated the 6,174-byte account WASM, SHA-256 `12289bacc8cf3a1a06f53a3ed8168b68088de5a1f104b0f6024423ff1ca3a2f9`.
+
+The constructor registers immutable Ed25519 and ML-DSA-65 keys. The native host validates the PQ proof over `QUASITRA/REGISTER-PQ/v1 || network_id || classical_public_key`; the proof does not authorize transfers. For Classical spending, `__check_auth` verifies Ed25519 over the host-provided `Hash<32>` and permits only one transfer context for the configured asset from the contract's own address. The client records the invocation using Testnet RPC and uses JS SDK `authorizeEntry` to produce a byte `ScVal` over the authorization digest, then re-simulates in enforce mode before submitting. The fee payer signs the envelope separately. Smart Account Kit is not a dependency.
+
+- Account: [`CBDNZEV4BMAIYCMXNGIQ4EC5FZKAW6JSHNUTH3D4PAGDNGDC5OEJIGV4`](https://lab.stellar.org/r/testnet/contract/CBDNZEV4BMAIYCMXNGIQ4EC5FZKAW6JSHNUTH3D4PAGDNGDC5OEJIGV4).
+- Native XLM SAC: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`.
+
+| Transaction | Hash | RPC-confirmed ledger |
+|---|---|---:|
+| Upload account WASM | `88a299e4a9d9e56bfe85c8d8e083ccb5840f643b9f8055ce5ce5c953907bd470` | 6271448 |
+| Deploy account | `45ade2eaee41fdd232bab16680afc0383fdf7ac6306bd3187db2eac6c041bddd` | 6271449 |
+| Fund with 2 XLM | `7d6ce42e49956bbf46edda174ec23ae36d0328cc230a5c811aa0a6275f7c7942` | 6271450 |
+| Transfer 1 XLM with Classical authorization | `d45eebc3739c82c0a74dfa4a931935d66777b3fad9ba6bef2c9c69e0c50dc0b8` | 6271451 |
+
+- A one-bit change to the PQ registration proof was rejected in constructor simulation at ledger `6271448` with `HostError: Error(Context, InvalidAction)`. Deployment requires recording the deployer's source authorization before the constructor can run; initial enforce-mode simulation instead returned `Auth, InvalidAction`. The valid comparison used the same salt and keys.
+- Missing authorization and a custody signature produced by the fee payer both returned `HostError: Error(Auth, InvalidAction)` in enforce-mode simulation at ledger `6271450`. Neither was submitted. The XLM SAC reported 20,000,000 stroops before and after both rejections, and 10,000,000 after the confirmed transfer.
+- Files: `Cargo.toml`, `Cargo.lock`, `contracts/quasitra-account/`, `scripts/test-account.mjs`, `README.md`, and this log. The native XLM SAC was already available on the public Testnet. This run demonstrates Classical custody and PQ registration; Hybrid/PQ spending, migration, and the adversarial authorization matrix remain M3 work.
