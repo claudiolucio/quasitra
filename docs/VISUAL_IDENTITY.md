@@ -6,7 +6,7 @@ Rendered Autolith and the public QUASITRA site in Chromium at 1440 and 390 px. A
 
 ## The identity plate
 
-A single octagonal plate is the fixed account boundary. Inside, parallel bands represent the classical credential and a diamond field represents the post-quantum credential. Hybrid sets the patterns side by side so neither obscures the other. These are visual conventions, not diagrams of Ed25519 or ML-DSA mathematics. The same boundary path is reused across the hero, protocol comparison and live instrument.
+The hero puts meaning before decoration: the address stays fixed while the visitor changes the spending rule and checks what the original key alone would do. The outcome is conceptual and explicitly links to the live Threat Lab. In the protocol comparison and live instrument, a single octagonal plate represents the account boundary. Parallel bands represent the classical credential, and a diamond field represents the post-quantum credential. Hybrid sets the patterns side by side. These are visual conventions, not diagrams of Ed25519 or ML-DSA mathematics.
 
 | Element | Convention |
 |---|---|

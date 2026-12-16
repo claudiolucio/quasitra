@@ -25,16 +25,33 @@
         <p class="abstract">QUASITRA lets compatible Stellar smart accounts transition from classical to hybrid to post-quantum authorization while keeping their address, assets and address-based integrations.</p>
         <p class="project-actions"><a class="demo-link" href="#demo">Launch Threat Lab</a> <a class="secondary-link" href="#protocol">Explore Protocol</a></p>
         </div>
-        <figure class="hero-figure instrument-figure">
-          <div class="figure-index"><span>FIG. 01 / THE ACCOUNT</span></div>
-          <div id="hero-plate" data-plate="hybrid"></div>
+        <figure class="hero-figure instrument-figure authorization-figure">
+          <div class="figure-index"><span>FIG. 01 / WHAT CHANGES?</span><span>CONCEPTUAL</span></div>
+          <div class="authorization-account">
+            <div class="authorization-identity">
+              <strong>Address A</strong>
+              <span>Same account and assets in every mode</span>
+            </div>
+            <div class="authorization-policy">
+              <span>Rule for spending</span>
+              <div id="policy-keys">
+                <code data-key="classical">Ed25519</code>
+                <span id="key-join">+</span>
+                <code data-key="pq">ML-DSA-65</code>
+              </div>
+            </div>
+          </div>
+          <div class="authorization-check" aria-live="polite">
+            <span>Try the original key on its own</span>
+            <strong id="key-decision">Blocked · the second signature is missing</strong>
+          </div>
           <fieldset class="plate-selector">
             <legend>Change the signing rule</legend>
             <label><input type="radio" name="plate-mode" value="0"><span>00 Classical</span></label>
             <label><input type="radio" name="plate-mode" value="1" checked><span>01 Hybrid</span></label>
             <label><input type="radio" name="plate-mode" value="2"><span>02 Post-Quantum</span></label>
           </fieldset>
-          <figcaption><strong id="plate-readout" aria-live="polite">Hybrid: traces and lattice. Same boundary.</strong> Conceptual illustration: the pattern is the signing rule; the outline is the account address.</figcaption>
+          <figcaption>Switch modes to see how the same request is evaluated. For real results, <a href="#demo">run the Threat Lab</a>.</figcaption>
         </figure>
         </div>
         <div class="opening-notes">

@@ -14,6 +14,17 @@
 .hero-figure {
   padding: .25rem 0;
 }
+.authorization-account { border: 1px solid var(--paper); margin: .75rem 0; }
+.authorization-identity, .authorization-policy { padding: .8rem 1rem; }
+.authorization-identity { background: var(--paper); color: #111; }
+.authorization-identity strong { display: block; font: 700 clamp(1.3rem, 3vw, 1.9rem)/1.2 var(--mono); }
+.authorization-identity span, .authorization-policy > span, .authorization-check > span { display: block; font-size: .86rem; }
+.authorization-policy > span, .authorization-check > span { color: var(--muted); margin-bottom: .35rem; }
+#policy-keys { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+#policy-keys code { border: 1px solid var(--border); padding: .25rem .4rem; font: 700 .94rem var(--mono); }
+.authorization-check { border-bottom: 1px solid var(--border); padding: .25rem 0 .65rem; margin-bottom: .65rem; }
+#key-decision { color: var(--alert); font-family: var(--mono); font-size: .88rem; }
+#key-decision[data-allowed="true"] { color: var(--accent); }
 .figure-index {
   display: flex;
   flex-wrap: wrap;

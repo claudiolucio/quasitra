@@ -55,15 +55,24 @@ export function mountPlates() {
       ? 'Account boundary: no Testnet account has been observed'
       : `Conceptual fixed account boundary. ${modeLabels[displayModes.indexOf(mode)]}`);
   });
-  const hero = document.querySelector<HTMLElement>('#hero-plate');
-  if (!hero) return;
+  const classicalKey = document.querySelector<HTMLElement>('[data-key="classical"]');
+  const pqKey = document.querySelector<HTMLElement>('[data-key="pq"]');
+  const join = document.querySelector<HTMLElement>('#key-join');
+  const decision = document.querySelector<HTMLElement>('#key-decision');
+  if (!classicalKey || !pqKey || !join || !decision) return;
   document.querySelectorAll<HTMLInputElement>('input[name="plate-mode"]').forEach((input) => {
     input.addEventListener('change', () => {
       if (!input.checked) return;
       const index = Number(input.value);
-      update(hero, displayModes[index], `Conceptual fixed account boundary. ${modeLabels[index]}`);
-      const caption = document.querySelector('#plate-readout');
-      if (caption) caption.textContent = `${modeLabels[index]}. Same boundary.`;
+      classicalKey.hidden = index === 2;
+      pqKey.hidden = index === 0;
+      join.hidden = index !== 1;
+      decision.textContent = [
+        'Allowed · the original signature is sufficient',
+        'Blocked · the second signature is missing',
+        'Blocked · only the new key can approve',
+      ][index];
+      decision.dataset.allowed = String(index === 0);
     });
   });
 }
