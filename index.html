@@ -8,18 +8,22 @@
   <body>
     <main>
       <header>
-        <span class="badge">Stellar Testnet · Protocol 30</span>
+        <div class="masthead"><span>Research demo / 01</span><span>Stellar Testnet · Protocol 30</span></div>
+        <p class="eyebrow">An experiment in cryptographic migration</p>
         <h1>QUASITRA</h1>
-        <p>What if someone copied the key to your treasury? Try it with test money, then change the rules without moving the funds.</p>
+        <p class="thesis">Same address. Same assets. New keys.</p>
+        <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
+        <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
       </header>
       <section class="guide" aria-labelledby="guide-title">
         <div>
-          <span class="badge">Guided demo</span>
+          <span class="badge">01 / Run the experiment</span>
           <h2 id="guide-title">Start with a practice treasury</h2>
           <p id="guide-copy">We'll create a treasury with 2 test XLM. Then you'll see what a copied key can do before and after a security upgrade.</p>
         </div>
         <button id="guide-action">Create practice treasury</button>
       </section>
+      <p class="section-label">02 / Observe the treasury</p>
       <section class="summary" aria-label="Treasury status">
         <div><span>Contract address</span><a id="account">Not deployed</a></div>
         <div><span>Treasury balance</span><strong id="balance">—</strong></div>
@@ -33,6 +37,7 @@
       <p id="rule" class="rule">Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.</p>
       <div class="panels">
         <section>
+          <p class="section-label">Control</p>
           <h2>Treasury</h2>
           <p>You're the owner here. Try a payment or change which keys can approve one.</p>
           <button id="start">Create Testnet account</button>
@@ -40,6 +45,7 @@
           <button id="migrate" disabled>Review next migration</button>
         </section>
         <section>
+          <p class="section-label">Challenge</p>
           <h2>Threat Lab</h2>
           <p>Play someone who copied the original key. If it still works, 0.2 test XLM moves to a separate demo recipient. Then try the same thing after changing the rules.</p>
           <button id="attack" disabled>Review Classical-key attempt</button>
@@ -49,13 +55,17 @@
       <p id="status" role="status" aria-live="polite">Create a disposable account to begin.</p>
       <section class="terminal" aria-labelledby="evidence">
         <div class="terminal-bar">
-          <h2 id="evidence">Live Testnet activity</h2>
+          <h2 id="evidence"><span>03 /</span> Live Testnet activity</h2>
           <span id="terminal-state">Waiting</span>
         </div>
         <p class="terminal-help">Follow each request as it happens. Simulations check the rules without sending a transaction.</p>
         <ol id="events" role="log" aria-label="Testnet activity" tabindex="0"></ol>
       </section>
-      <footer>Keys stay in this tab’s memory. Reloading or resetting discards them; there is no recovery. The transaction fee payer remains Ed25519. Use test XLM only.</footer>
+      <footer>
+        <p><strong>Scope.</strong> This experiment changes how a treasury approves payments. The separate account paying network fees still uses Ed25519.</p>
+        <p><strong>Reproduce.</strong> <a href="https://github.com/claudiolucio/quasitra">Source and instructions</a> · <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">Testnet evidence and methods</a></p>
+        <p>Practice keys stay in this tab. Reloading or resetting discards them. Use test XLM only.</p>
+      </footer>
     </main>
     <dialog id="review">
       <form method="dialog">
