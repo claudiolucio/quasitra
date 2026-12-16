@@ -6,7 +6,7 @@
 QUASITRA is a hackathon prototype of a crypto-agile Stellar smart account for institutional treasury migration from Ed25519 to hybrid and then ML-DSA-65 authorization. It targets Stellar Hacks: Full Orbit 2026. It preserves the address of an existing QUASITRA account, not a legacy G-address.
 
 ## Status
-M1 and M2 passed on Stellar Testnet Protocol 30. The standalone verifier accepted an ML-DSA-65 signature generated in JavaScript and rejected a one-bit mutation. The smart account registers an ML-DSA-65 key at deployment and uses Ed25519 to authorize XLM transfers in Classical mode. Migration remains planned. Not audited; never use real funds.
+M1–M3 passed on Stellar Testnet Protocol 30. QUASITRA registers an ML-DSA-65 key at deployment and can move from Classical (Ed25519) to Hybrid (both signatures) to PostQuantum (ML-DSA-65). Both transitions require both keys and preserve the contract address and its balance. The Testnet transaction fee payer still uses Ed25519. Not audited; never use real funds.
 
 ## How to run
 Read [AGENTS.md](AGENTS.md) and [the milestone plan](docs/MILESTONES.md). To reproduce M1, use Stellar CLI 30.0.1, Node.js 22.12+, and Rust with the `wasm32v1-none` target (tested with Rust 1.98.0). Dependencies are pinned in the lockfiles.
@@ -45,6 +45,19 @@ stellar --config-dir "$D" keys secret quasitra-m2 \
 ```
 
 The script deploys a fresh contract, checks rejection of a modified PQ registration proof, funds the contract with 2 test XLM, and transfers 1 test XLM with the registered Classical key. It checks that missing authorization and a signature from the fee payer are rejected and leave the balance unchanged.
+
+### Reproduce M3
+
+Use the same build and disposable Testnet identity as for M2. The migration scenario deploys a new account each time:
+
+```bash
+set -o pipefail
+stellar --config-dir "$D" keys secret quasitra-m2 \
+  | node scripts/test-account.mjs target/wasm32v1-none/release/quasitra_account.wasm --migration
+cargo test --workspace --locked
+```
+
+The Testnet scenario makes one transfer in each mode and checks that each migration preserves the address and balance. It also checks that bad signatures, skipped or reversed transitions, replay, expired authorization, changed transfer arguments and nested mixed authorization are rejected. The M2 deployment used a prior immutable WASM; reproduce M3 with a fresh deployment.
 
 ## Submission evidence
 See [STATUS.md](docs/STATUS.md) for Testnet deployments, confirmed transactions, simulation rejections, and limitations.

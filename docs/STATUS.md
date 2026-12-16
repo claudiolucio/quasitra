@@ -1,5 +1,5 @@
 # Status
-M0, M1 and M2 passed on 2026-12-15. M3 has not started.
+M0–M3 passed on 2026-12-15. M4 has not started.
 
 For each run record date, commit, versions, network, commands, actual outputs, contract IDs, transaction hashes or simulation diagnostics, test results, blockers and next action. Never record secret keys.
 
@@ -63,3 +63,42 @@ The constructor registers immutable Ed25519 and ML-DSA-65 keys. The native host 
 - A one-bit change to the PQ registration proof was rejected in constructor simulation at ledger `6271448` with `HostError: Error(Context, InvalidAction)`. Deployment requires recording the deployer's source authorization before the constructor can run; initial enforce-mode simulation instead returned `Auth, InvalidAction`. The valid comparison used the same salt and keys.
 - Missing authorization and a custody signature produced by the fee payer both returned `HostError: Error(Auth, InvalidAction)` in enforce-mode simulation at ledger `6271450`. Neither was submitted. The XLM SAC reported 20,000,000 stroops before and after both rejections, and 10,000,000 after the confirmed transfer.
 - Files: `Cargo.toml`, `Cargo.lock`, `contracts/quasitra-account/`, `scripts/test-account.mjs`, `README.md`, and this log. The native XLM SAC was already available on the public Testnet. This run demonstrates Classical custody and PQ registration; Hybrid/PQ spending, migration, and the adversarial authorization matrix remain M3 work.
+
+## M3 — irreversible signer migration on Testnet
+
+Reproduce with the [README commands](../README.md#reproduce-m3). `cargo test --workspace --locked` passed the finite state transition property test, covering every pair of supported modes and representative invalid modes. `stellar contract build --locked` produced the 7,336-byte account WASM with SHA-256 `a8911e522fd12a9bc1e074018d4587b2136ad7f3c70f2e125426a5fec6d47e73`. The M1 verifier hash remained unchanged.
+
+The authorization hook requires Ed25519 for Classical transfers, both Ed25519 and ML-DSA-65 for Hybrid transfers, and ML-DSA-65 for PostQuantum transfers. Both migration calls require both signatures over the same host authorization digest. The contract accepts exactly one recognized authorization context, and the mode can only advance `0 → 1 → 2`. The script uses Testnet RPC recording and enforcement; the fee payer signs only transaction envelopes for successful custody calls.
+
+Account: [`CCMWXXNMAIVLF42V4J64GCUCIVU6K7Q76Z4W6W6VY76LRIUTGXEUJEZN`](https://lab.stellar.org/r/testnet/contract/CCMWXXNMAIVLF42V4J64GCUCIVU6K7Q76Z4W6W6VY76LRIUTGXEUJEZN). This same address held 1.8 XLM before and after the first transition and 1.6 XLM before and after the second. The three intentional payments were 0.2 XLM each; final balance was 1.4 XLM.
+
+| Successful Testnet transaction | Hash | RPC-confirmed ledger |
+|---|---|---:|
+| Upload M3 WASM | `79d0d849d6be9ac21ddd3dcba235560fdf4d811c6d192d713f8f8b7427643a45` | 6271599 |
+| Deploy account | `b264aaf0ff0e8fdc01c76758425b2fc7deda4ecb88b9c02859f310ed797d5a20` | 6271600 |
+| Fund account | `59176e8aab32fbce7fd86a6fad3955a0b5a5a711c37d6b9ce8ebb46bcae9c23b` | 6271601 |
+| Classical transfer | `9807aac296843a512dd68edd7a132c040228b02f2d3155a98adca7d966e48b0c` | 6271603 |
+| Classical → Hybrid | `18d13202c892aa1c2835c5a1636c97dfff27ff76ac12a581d6fd0c28dc04b8ab` | 6271604 |
+| Hybrid transfer | `966d6becccafb186afb9343a41d0ae56ed66297c0bb9dd62893964c8e9afe354` | 6271606 |
+| Hybrid → PostQuantum | `44751250854395dcdd2bfa728c5d698b958ce20fd415530e5204359f7d8af59d` | 6271608 |
+| PostQuantum transfer | `30ee1290982019e07a0d52c699340145f0aa6eca75f23083ec2da656aba7a48b` | 6271610 |
+
+Actual rejection diagnostics (RPC simulation only; no failed transaction hashes):
+
+| Cases | Ledgers | Host error |
+|---|---|---|
+| Modified PQ proof at creation | 6271599 | `Context, InvalidAction` |
+| Missing authorization, fee payer as custody signer, PQ-only Classical transfer, either single key for Classical → Hybrid | 6271601 | `Auth, InvalidAction` |
+| Hybrid transfer with only one key, wrong Ed25519 key, malformed PQ signature, changed amount, changed recipient | 6271604 | `Auth, InvalidAction` |
+| Expired Hybrid authorization | 6271604 | `Auth, InvalidInput` |
+| Signed authorization tree with transfer root and nested migration | 6271605 | `Auth, InvalidAction` |
+| Replay of the already-confirmed Hybrid transfer authorization | 6271606 | `Auth, ExistingValue` |
+| Either single key for Hybrid → PostQuantum | 6271606 | `Auth, InvalidAction` |
+| Classical → PostQuantum skip, Hybrid → Classical and PostQuantum → Hybrid downgrades | 6271601, 6271606, 6271608 | `Contract, #3` |
+| Redeploy with the same address | 6271608 | `Storage, ExistingValue` |
+| Invoke the constructor directly | 6271608 | `Context, InvalidAction` |
+| Ed25519-only PostQuantum transfer and wrong ML-DSA-65 key | 6271608 | `Auth, InvalidAction` |
+
+An earlier scenario run stopped on the expiry assertion: the host returns `Auth, InvalidInput`, not the generic `Auth, InvalidAction`. The final scenario uses the specific expiry and consumed-nonce codes. Files changed: `contracts/quasitra-account/src/lib.rs`, `scripts/test-account.mjs`, `README.md`, and this status log. No CI run or audit is claimed. The contract has no upgrade or recovery endpoint: M3 deployments start fresh and migration preserves that deployment's address, not the address of a previously deployed M2 instance.
+
+Regression checks: `cargo fmt --all --check`, `git diff --check`, `node --check scripts/test-account.mjs`, and `node scripts/verify-mldsa.mjs --local` passed. The default M2 scenario without `--migration` passed against the M3 WASM on a separate deployment (`CDAYFD755XBYS33EAKGUQVILVR57SYSYW5BGB3G5CFORNK43DNDRXDV4`); transfer `514058f43534da2ed8b4043b48057d6f0c6ecee1c895fb4cfe3ad80ac39d6641` confirmed at ledger `6271621`, and the balance changed from 20,000,000 to 10,000,000 stroops.
