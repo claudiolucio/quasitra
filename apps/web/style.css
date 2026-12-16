@@ -37,12 +37,18 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .thesis { font: 400 clamp(1.35rem, 4vw, 2.35rem)/1.2 Georgia, serif; margin-top: .65rem; }
 .abstract { max-width: 62ch; margin: .75rem 0 .65rem; color: var(--muted); }
 .byline { margin-bottom: 1.5rem; font: .82rem/1.5 var(--mono); color: var(--muted); }
-.page-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.3rem; border-bottom: 1px solid var(--border); padding-bottom: .9rem; }
-.demo-link { background: var(--accent); color: #000; padding: .3rem .65rem; font-weight: 700; text-decoration: none; }
+.page-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; border-bottom: 1px solid var(--border); padding: .6rem 0; }
+.page-nav a { padding: .35rem .65rem; color: var(--muted); text-decoration: none; }
+.page-nav a:hover { color: var(--paper); text-decoration: underline; }
+.page-nav a[aria-current="page"] { background: var(--paper); color: #000; font-weight: 700; }
+.demo-link { display: inline-block; background: var(--accent); color: #000; padding: .5rem .75rem; font-weight: 700; text-decoration: none; }
+.demo-link:hover { background: var(--paper); }
 .demo-link:focus-visible { outline-color: var(--paper); }
+.project-actions { margin: 1rem 0 1.4rem; }
 .project-section { margin-top: 1.6rem; scroll-margin-top: 1rem; }
+.project-section:focus { outline: none; }
 .project-section > p:not(.section-label) { max-width: 72ch; }
-#demo > h2 { margin-bottom: .8rem; }
+.view-title { font-size: clamp(2.05rem, 6vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin-bottom: 1rem; }
 .reference-list { margin: 1rem 0; border-top: 1px solid var(--border); }
 .reference-list dt { margin-top: .8rem; }
 .reference-list dd { margin: .15rem 0 0; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
@@ -125,6 +131,7 @@ dd { margin: 0 0 .6rem; color: var(--muted); }
 
 footer { border-top: 1px solid var(--border); color: var(--muted); padding-top: .75rem; margin-top: 1.5rem; font-size: .875rem; }
 @media (max-width: 44rem) {
+  .page-nav a { padding-inline: .45rem; font-size: .875rem; }
   .summary, .panels { grid-template-columns: 1fr; }
   .timeline { gap: .35rem; }
   .timeline li { padding: .5rem .45rem; font-size: .83rem; overflow-wrap: anywhere; }

@@ -7,28 +7,28 @@
   </head>
   <body>
     <main>
-      <header>
-        <div class="masthead"><span>Research demo / 01</span><span>Stellar Testnet · Protocol 30</span></div>
-        <p class="eyebrow">An experiment in cryptographic migration</p>
-        <h1>QUASITRA</h1>
-        <p class="thesis">Same address. Same assets. New keys.</p>
-        <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
-        <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
+      <header class="site-header">
+        <div class="masthead"><span>QUASITRA / Research demo</span><span>Stellar Testnet · Protocol 30</span></div>
         <nav class="page-nav" aria-label="Project sections">
-          <a href="#overview">Overview</a>
-          <a class="demo-link" href="#demo">Try the demo ↓</a>
+          <a href="#overview" aria-current="page">Project</a>
+          <a href="#demo">Interactive demo</a>
           <a href="#references">References</a>
         </nav>
       </header>
-      <section id="overview" class="project-section" aria-labelledby="overview-title">
-        <p class="section-label">Project overview</p>
-        <h2 id="overview-title">Change the approval rule, keep the treasury</h2>
-        <p>A treasury can start with its original key, require both the original and the new key during migration, and eventually accept only the new post-quantum key. Both steps require approval from both keys. The treasury address stays the same, and the migration itself does not debit the balance.</p>
-        <p>The experiment uses real transactions on Stellar Testnet. Confirmed results link to the explorer; rejected simulations show the network response. <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">Read the test method and results</a>.</p>
+      <section id="overview" class="project-section" aria-labelledby="project-title" tabindex="-1">
+        <p class="eyebrow">An experiment in cryptographic migration</p>
+        <h1 id="project-title">QUASITRA</h1>
+        <p class="thesis">Same address. Same assets. New keys.</p>
+        <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
+        <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
+        <p class="project-actions"><a class="demo-link" href="#demo">Open the interactive demo →</a></p>
+        <h2>What the experiment shows</h2>
+        <p>The original key works on its own at first. After the first migration, both keys are required. After the second, only the new key can approve payments. Both migrations require both keys and leave the treasury’s address and balance unchanged.</p>
+        <p>Run the experiment yourself or <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">read the test method and results</a>.</p>
       </section>
-      <section id="demo" class="project-section" aria-labelledby="demo-title">
+      <section id="demo" class="project-section" aria-labelledby="demo-title" tabindex="-1" hidden>
       <p class="section-label">Interactive demo</p>
-      <h2 id="demo-title">Try the copied-key experiment</h2>
+      <h1 id="demo-title" class="view-title">Try the copied-key experiment</h1>
       <section class="guide" aria-labelledby="guide-title">
         <div>
           <span class="badge">01 / Run the experiment</span>
@@ -76,10 +76,23 @@
         <ol id="events" role="log" aria-label="Testnet activity" tabindex="0"></ol>
       </section>
       </section>
-      <section id="references" class="project-section" aria-labelledby="references-title">
+      <section id="references" class="project-section" aria-labelledby="references-title" tabindex="-1" hidden>
         <p class="section-label">Related work</p>
-        <h2 id="references-title">On-chain references</h2>
-        <p>These Stellar projects provide points of comparison for the account design, the asset used in the demo, and the tooling we evaluated.</p>
+        <h1 id="references-title" class="view-title">On-chain references</h1>
+        <h2>Post-quantum signatures beyond Stellar</h2>
+        <p>Networks are adopting post-quantum signatures in different places: account authorization, dedicated applications, or protocol experiments. These examples show what is already usable and what is still being tested.</p>
+        <dl class="reference-list">
+          <dt><a href="https://algorand.co/blog/how-algorand-uses-post-quantum-signatures">Algorand · Falcon-1024 accounts</a></dt>
+          <dd><span>Opt-in on Mainnet</span> Algorand v5.0.0 introduced native Falcon-1024 accounts on Mainnet in August 2026, following earlier Falcon-signed State Proofs and transactions.</dd>
+          <dt><a href="https://docs.theqrl.org/use/wallet/overview/">Quantum Resistant Ledger · XMSS wallets</a></dt>
+          <dd><span>Post-quantum by design</span> QRL uses hash-based XMSS signatures for native transactions. It is a comparison with a chain designed around post-quantum signatures from the start.</dd>
+          <dt><a href="https://solana.com/news/post-quantum-update-december-14">Solana · Falcon-512 in Squads</a></dt>
+          <dd><span>Mainnet application · protocol experiments</span> The Solana Foundation reports a working Falcon-512 implementation in Squads on Mainnet. Its update separately describes prototype work on the network protocol.</dd>
+          <dt><a href="https://ethereum.org/roadmap/security/quantum-resistance/">Ethereum · Post-quantum account roadmap</a></dt>
+          <dd><span>Testing and roadmap</span> Ethereum is testing post-quantum accounts and plans to let wallets adopt new signature types. This is a migration direction, rather than an existing Mainnet capability.</dd>
+        </dl>
+        <h2>What shaped QUASITRA on Stellar</h2>
+        <p>These Stellar projects informed the account design, provide the asset used in the demo, or show alternative tooling we evaluated.</p>
         <dl class="reference-list">
           <dt><a href="https://github.com/stellar/soroban-examples/tree/main/simple_account">Soroban Examples · Simple Account</a></dt>
           <dd><span>Design reference</span> An official example of an on-chain account that uses its Ed25519 key to approve calls. QUASITRA starts in that mode and adds a one-way migration policy.</dd>

@@ -19,6 +19,15 @@
 | [Stellar Asset Contract](https://developers.stellar.org/docs/tokens/stellar-asset-contract) | The native XLM contract is used directly for the demo’s transfers and balance reads. |
 | [Smart Account Kit](https://github.com/stellar/smart-account-kit) | Evaluated but not adopted. Custom post-quantum authorization was not demonstrated through the Kit. |
 
+## Post-quantum signatures on other chains (December 2026)
+
+| Network | Example and scope |
+|---|---|
+| [Algorand Foundation: How Algorand uses post-quantum signatures](https://algorand.co/blog/how-algorand-uses-post-quantum-signatures) | Opt-in native Falcon-1024 accounts live on Mainnet since the v5.0.0 upgrade in August 2026. Falcon-signed State Proofs are a separate application of the algorithm. |
+| [QRL: Wallet overview](https://docs.theqrl.org/use/wallet/overview/) | QRL uses hash-based XMSS for native transaction signatures. It is a post-quantum-native design rather than a migration from classical account signatures. |
+| [Solana Foundation: December 14 post-quantum update](https://solana.com/news/post-quantum-update-december-14) | The Foundation reports a working Falcon-512 implementation in the Squads application on Mainnet, alongside separate experimental protocol work. Application support does not mean Solana's protocol signatures have migrated. |
+| [Ethereum: Preparing Ethereum for quantum computers](https://ethereum.org/roadmap/security/quantum-resistance/) | Account signature agility and post-quantum signing are in testing and on the roadmap. Not treated as an existing Mainnet feature. |
+
 ## Organizer resources (provided 2026-12-15)
 See STELLAR_TOOLING.md for prioritized links and setup guidance.
 - Full Orbit resources: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/resources

@@ -12,6 +12,8 @@ try {
   page.setDefaultTimeout(120_000);
   page.on('pageerror', (error) => console.error('Browser error:', error.message));
   await page.goto('http://127.0.0.1:4174');
+  await page.getByRole('link', { name: 'Open the interactive demo →' }).click();
+  await page.locator('.page-nav a[aria-current="page"][href="#demo"]').waitFor();
 
   async function result(expected) {
     await page.waitForFunction((expected) => {
@@ -36,6 +38,13 @@ try {
   assert.match(address, /^C[A-Z2-7]{55}$/);
   assert.equal(await text('#balance'), '2 XLM');
   assert.equal(await text('#mode'), 'Classical');
+  await page.getByRole('link', { name: 'References', exact: true }).click();
+  await page.getByRole('heading', { name: 'On-chain references' }).waitFor();
+  assert.equal(await page.locator('#guide-action').isVisible(), false);
+  await page.goBack();
+  await page.locator('.page-nav a[aria-current="page"][href="#demo"]').waitFor();
+  assert.equal(await text('#account'), address);
+  assert.equal(await text('#balance'), '2 XLM');
   await page.locator('#pay').click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   assert.equal(await text('#balance'), '2 XLM');

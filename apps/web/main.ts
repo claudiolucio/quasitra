@@ -34,9 +34,27 @@ const guideCopy = element('#guide-copy');
 const guideAction = element<HTMLButtonElement>('#guide-action');
 const rule = element('#rule');
 const timeline = document.querySelectorAll('.timeline li');
+const navigation = document.querySelectorAll<HTMLAnchorElement>('.page-nav a');
+const views = ['overview', 'demo', 'references'].map((id) => element(`#${id}`));
 const payment = 2_000_000n;
 let demo: Demo | undefined;
 let busy = false;
+
+function showView(moveFocus: boolean) {
+  const current = views.find((view) => `#${view.id}` === location.hash) ?? views[0];
+  views.forEach((view) => { view.hidden = view !== current; });
+  navigation.forEach((link) => {
+    if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if (moveFocus) {
+    current.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+window.addEventListener('hashchange', () => showView(true));
+showView(false);
 
 function xlm(stroops: bigint) {
   const whole = stroops / 10_000_000n;
