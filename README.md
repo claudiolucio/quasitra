@@ -87,7 +87,7 @@ From the public Threat Lab run used to record the walkthrough, contract [`CDO5OP
 | Classical → Hybrid | [Confirmed · ledger 6279313](https://stellar.expert/explorer/testnet/tx/91751c49fb2e78fd0fa1517ae8ec8b704f04228ae1eacda1e631f6ed9386e591) |
 | Repeat with copied key; attempt downgrade | Simulation-only rejections `Auth, InvalidAction` and `Contract, #3` at ledger 6279313 |
 | Hybrid → Post-Quantum | [Confirmed · ledger 6279315](https://stellar.expert/explorer/testnet/tx/ce9be4555195c79696b95b197fef433bdf76db8f17fcad0ad785544ba62ec8ed) |
-| Post-Quantum custody payment | [Confirmed · ledger 6279316](https://stellar.expert/explorer/testnet/tx/b98cdcf8f8ed8f38246bc9e28aa26ba0de12a652d54c05b54db0e243461db5e) |
+| Post-Quantum custody payment | [Confirmed · ledger 6279316](https://stellar.expert/explorer/testnet/tx/b98cdcf8f8ed8f38246bc9e28aa26ba0de12a652d54c05b54db0e2434631db5e) |
 
 The two migrations preserved the address and **1.8 XLM** balance. The intentional example payments reduced it from 2 to 1.6 XLM. [Full execution log](docs/STATUS.md) · [Standalone ML-DSA verification transaction](https://stellar.expert/explorer/testnet/tx/8c4af17a261963baf70f76af4fe7a13a489ae471f56f586458c0f8b93f6916fb).
 
