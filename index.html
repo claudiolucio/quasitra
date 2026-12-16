@@ -14,7 +14,21 @@
         <p class="thesis">Same address. Same assets. New keys.</p>
         <p class="abstract"><strong>Research question.</strong> Can a treasury change which keys approve payments without moving its funds? Try it with test money: copy the original key, change the rules, and see what the same key can do afterward.</p>
         <p class="byline">Research &amp; implementation · <a href="https://github.com/claudiolucio">Claudio Silva</a></p>
+        <nav class="page-nav" aria-label="Project sections">
+          <a href="#overview">Overview</a>
+          <a class="demo-link" href="#demo">Try the demo ↓</a>
+          <a href="#references">References</a>
+        </nav>
       </header>
+      <section id="overview" class="project-section" aria-labelledby="overview-title">
+        <p class="section-label">Project overview</p>
+        <h2 id="overview-title">Change the approval rule, keep the treasury</h2>
+        <p>A treasury can start with its original key, require both the original and the new key during migration, and eventually accept only the new post-quantum key. Both steps require approval from both keys. The treasury address stays the same, and the migration itself does not debit the balance.</p>
+        <p>The experiment uses real transactions on Stellar Testnet. Confirmed results link to the explorer; rejected simulations show the network response. <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/STATUS.md">Read the test method and results</a>.</p>
+      </section>
+      <section id="demo" class="project-section" aria-labelledby="demo-title">
+      <p class="section-label">Interactive demo</p>
+      <h2 id="demo-title">Try the copied-key experiment</h2>
       <section class="guide" aria-labelledby="guide-title">
         <div>
           <span class="badge">01 / Run the experiment</span>
@@ -60,6 +74,23 @@
         </div>
         <p class="terminal-help">Follow each request as it happens. Simulations check the rules without sending a transaction.</p>
         <ol id="events" role="log" aria-label="Testnet activity" tabindex="0"></ol>
+      </section>
+      </section>
+      <section id="references" class="project-section" aria-labelledby="references-title">
+        <p class="section-label">Related work</p>
+        <h2 id="references-title">On-chain references</h2>
+        <p>These Stellar projects provide points of comparison for the account design, the asset used in the demo, and the tooling we evaluated.</p>
+        <dl class="reference-list">
+          <dt><a href="https://github.com/stellar/soroban-examples/tree/main/simple_account">Soroban Examples · Simple Account</a></dt>
+          <dd><span>Design reference</span> An official example of an on-chain account that uses its Ed25519 key to approve calls. QUASITRA starts in that mode and adds a one-way migration policy.</dd>
+          <dt><a href="https://github.com/stellar/soroban-examples/tree/main/ml_dsa_account">Soroban Examples · ML-DSA Account</a></dt>
+          <dd><span>Related implementation</span> An official example of a fixed ML-DSA-65 account using Stellar’s native verifier. QUASITRA compares three authorization rules at a single address.</dd>
+          <dt><a href="https://developers.stellar.org/docs/tokens/stellar-asset-contract">Stellar Asset Contract</a></dt>
+          <dd><span>Used in the demo</span> The native XLM asset contract performs the Testnet transfers and holds the authoritative balance the demo reads.</dd>
+          <dt><a href="https://github.com/stellar/smart-account-kit">Stellar Smart Account Kit</a></dt>
+          <dd><span>Evaluated, not adopted</span> A toolkit for OpenZeppelin smart accounts and passkeys. We used the Stellar JS SDK directly; we did not verify custom post-quantum authorization in the Kit.</dd>
+        </dl>
+        <p><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md">Protocol reference: CAP-0087</a> · <a href="https://github.com/claudiolucio/quasitra/blob/main/docs/REFERENCES.md">Full bibliography</a></p>
       </section>
       <footer>
         <p><strong>Scope.</strong> This experiment changes how a treasury approves payments. The separate account paying network fees still uses Ed25519.</p>

@@ -37,6 +37,16 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .thesis { font: 400 clamp(1.35rem, 4vw, 2.35rem)/1.2 Georgia, serif; margin-top: .65rem; }
 .abstract { max-width: 62ch; margin: .75rem 0 .65rem; color: var(--muted); }
 .byline { margin-bottom: 1.5rem; font: .82rem/1.5 var(--mono); color: var(--muted); }
+.page-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.3rem; border-bottom: 1px solid var(--border); padding-bottom: .9rem; }
+.demo-link { background: var(--accent); color: #000; padding: .3rem .65rem; font-weight: 700; text-decoration: none; }
+.demo-link:focus-visible { outline-color: var(--paper); }
+.project-section { margin-top: 1.6rem; scroll-margin-top: 1rem; }
+.project-section > p:not(.section-label) { max-width: 72ch; }
+#demo > h2 { margin-bottom: .8rem; }
+.reference-list { margin: 1rem 0; border-top: 1px solid var(--border); }
+.reference-list dt { margin-top: .8rem; }
+.reference-list dd { margin: .15rem 0 0; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
+.reference-list dd span { font: 700 .72rem/1.4 var(--mono); text-transform: uppercase; color: var(--paper); display: block; margin-bottom: .15rem; }
 .abstract strong, footer strong { color: var(--paper); }
 
 .guide {
