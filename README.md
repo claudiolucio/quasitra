@@ -3,6 +3,8 @@
 **QUASITRA — Quantum-safe Account Signature Transition.**
 **Same assets. Same address. A new cryptographic future.**
 
+[Open the live Stellar Testnet demo](https://quasitra.pages.dev/#demo) · [Project overview](https://quasitra.pages.dev/) · [References](https://quasitra.pages.dev/#references)
+
 QUASITRA is a hackathon prototype of a crypto-agile Stellar smart account for institutional treasury migration from Ed25519 to hybrid and then ML-DSA-65 authorization. It targets Stellar Hacks: Full Orbit 2026. It preserves the address of an existing QUASITRA account, not a legacy G-address.
 
 ## Status
@@ -20,7 +22,7 @@ make web      # local browser demo at http://127.0.0.1:4173
 
 The web app shows the contract address and balance from Testnet and asks for confirmation before signing. To reproduce the automated browser walkthrough, run `make build` and `npm run web:testnet` with Chromium installed. Set `CHROMIUM_PATH` if the executable is not at `/usr/bin/chromium`. This test also uses Testnet and creates disposable accounts.
 
-The project page includes an overview, the interactive demo (`#demo`), and [references](docs/REFERENCES.md) (`#references`). For static hosting, `make build` followed by `npm run web:build` produces the site and its WASM in `dist/`. The public demo link will be added here after hosting is verified.
+The project page includes an overview, the interactive demo (`#demo`), and [references](docs/REFERENCES.md) (`#references`). For static hosting, `make build` followed by `npm run web:build` produces the site and its WASM in `dist/`. The public site is hosted on Cloudflare Pages via Direct Upload.
 
 ### Reproduce M1 manually
 
