@@ -1,6 +1,6 @@
 import './visual-identity.css';
 
-type PlateMode = 'classical' | 'hybrid' | 'postquantum' | 'unobserved';
+export type PlateMode = 'classical' | 'hybrid' | 'postquantum' | 'unobserved';
 export type Signal = 'idle' | 'working' | 'accepted' | 'blocked' | 'unknown';
 
 const outline = 'M143 26H255L310 81V195L255 250H143L88 195V81Z';
@@ -75,6 +75,11 @@ export function mountPlates() {
       decision.dataset.allowed = String(index === 0);
     });
   });
+}
+
+export function renderObservedPlate(host: HTMLElement, mode: PlateMode, label: string) {
+  host.innerHTML = diagram;
+  update(host, mode, `Account boundary. ${label}`);
 }
 
 export function renderLivePlate(mode: number | undefined, signal: Signal, operation: string) {

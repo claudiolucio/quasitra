@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { launchBrowser } from './launch-browser.mjs';
 
 const server = process.env.WEB_TEST_URL ? undefined
   : await preview({ preview: { host: '127.0.0.1', port: 4174, strictPort: true } });
 let browser;
 try {
-  browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-  });
+  browser = await launchBrowser();
   const captureDir = process.env.WEB_CAPTURE_DIR;
   if (captureDir) await mkdir(captureDir, { recursive: true });
   const page = await browser.newPage(captureDir ? { viewport: { width: 1440, height: 1000 } } : {});

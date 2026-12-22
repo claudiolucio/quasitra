@@ -1,6 +1,8 @@
+/// <reference types="vite/client" />
 import { Address, Keypair, rpc } from '@stellar/stellar-sdk';
 import { createSession, modes, type Mode } from '../../packages/quasitra-sdk/index.ts';
 import './style.css';
+import { transactionUrl } from './explorer.ts';
 import { mountPlates, renderLivePlate } from './identity-plate.ts';
 
 type Session = ReturnType<typeof createSession>;
@@ -46,7 +48,10 @@ const commandInput = element<HTMLInputElement>('#command');
 const rule = element('#rule');
 const timeline = document.querySelectorAll('.timeline li');
 const navigation = document.querySelectorAll<HTMLAnchorElement>('.page-nav a');
-const views = ['overview', 'demo', 'protocol', 'references'].map((id) => element(`#${id}`));
+// The analyzer stays out of production builds until its engine replaces the development fixtures.
+const analyzerEnabled = import.meta.env.DEV;
+const viewIds = ['overview', ...(analyzerEnabled ? ['analyze'] : []), 'demo', 'protocol', 'references'];
+const views = viewIds.map((id) => element(`#${id}`));
 const terminal = element('.terminal');
 const operationPanel = element('#operation');
 const operationFields = element('#operation-fields');
@@ -80,10 +85,6 @@ function xlm(stroops: bigint) {
   return `${whole}${fraction ? `.${fraction}` : ''} XLM`;
 }
 
-function explorer(hash: string) {
-  return `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`;
-}
-
 type EventKind = 'command' | 'step' | 'pending' | 'confirmed' | 'blocked' | 'error';
 
 function evidence(text: string, hash?: string, kind: EventKind = 'step') {
@@ -100,7 +101,7 @@ function evidence(text: string, hash?: string, kind: EventKind = 'step') {
   entry.append(time, ' ', tag, ' ', text);
   if (hash) {
     const link = document.createElement('a');
-    link.href = explorer(hash);
+    link.href = transactionUrl(hash);
     link.textContent = ` · ${hash.slice(0, 10)}…`;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -159,7 +160,7 @@ function renderReceipt() {
   operationExplanation.textContent = receipt.explanation;
   operationLink.hidden = !receipt.hash;
   if (receipt.hash) {
-    operationLink.href = explorer(receipt.hash);
+    operationLink.href = transactionUrl(receipt.hash);
     operationLink.textContent = `Explorer: ${receipt.hash}`;
   } else {
     operationLink.removeAttribute('href');
@@ -501,3 +502,11 @@ commandForm.addEventListener('submit', (event) => {
 });
 mountPlates();
 render();
+
+if (import.meta.env.DEV) {
+  const [{ mountAnalyzer }, { fixtureNotice, inspectFixture }] = await Promise.all([
+    import('./analyzer.ts'), import('./analyzer-fixtures.ts'),
+  ]);
+  mountAnalyzer({ inspectAccount: inspectFixture, notice: fixtureNotice });
+  element('#analyze-link').hidden = false;
+}
