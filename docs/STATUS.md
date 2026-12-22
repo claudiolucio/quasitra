@@ -208,4 +208,12 @@ Development interface only, on `feat/quantum-readiness-analyzer-ui`, branched fr
 - **Offline checks.** `npm run web:analyzer` passed: every state, axe-core accessibility, no horizontal overflow at 320, 390 and 1440 px, and no fixture text in a production bundle.
 - **Testnet regression.** `node scripts/test-web.mjs` passed with account `CBR5GL3YFE7Y2GGLY726S3DSI2WTM2H4JMQNMHQ5XCKS2ZMMG45YHH2T`. The `make demo` scenario passed with account `CA4ORIDEB4S7NMZPFIDAFOJYZNXSOHCK7QF5FCPDOSZPF2TFSPPBWJ7Q`; post-quantum transfer `e4e680d92088a8cdf9fc709e810fa08cbf46a612a948c7185575c594e37cd1be` confirmed at ledger `6386970`.
 - **Changes.** Added `apps/web/analyzer*.{ts,css}`, `apps/web/explorer.ts`, `scripts/test-analyzer-ui.mjs`, `scripts/launch-browser.mjs` and test dependency `@axe-core/playwright` `4.14.1`. Edited `index.html`, `apps/web/main.ts`, `apps/web/identity-plate.ts`, `scripts/test-web.mjs` and the package files. No contract or SDK change. Not deployed.
-- **Next.** Connect the real engine (V04), then JSON export (V05).
+- **Next.** Connect the real engine (V04), blocked until C03 delivers `inspectAccount`.
+
+### V05 JSON export (2026-12-22)
+
+Every displayed result, including an incomplete one, can be downloaded as `quasitra-analysis-<address prefix>-<UTC time>.json`. The file is the unmodified `AnalysisResult` with `schemaVersion: 1`. Until V04, exported data comes from fixtures, whose `limitations` say so.
+
+- **Offline checks.** `npm run web:analyzer` failed before the button existed, then passed: a recorded and an incomplete report were downloaded and matched the analyzer result field by field. Accessibility, overflow and fixture-free production bundle checks still pass.
+- **Regression.** Format check, Rust tests, typecheck, local ML-DSA check and `npm run web:testnet` passed. Hybrid to Post-Quantum migration `aa64c653c1c7b90d8360aa68ad122c1ff1147738add56a532fb94d8f53cfa3d8` confirmed at ledger `6387502`.
+- **Changes.** Added `apps/web/analyzer-report.ts`; edited `apps/web/analyzer.ts`, `apps/web/analyzer.css` and `scripts/test-analyzer-ui.mjs`. No contract, SDK or schema change. Not deployed.

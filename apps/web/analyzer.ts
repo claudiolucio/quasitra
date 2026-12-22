@@ -6,6 +6,7 @@ import {
   describeNextStep, describeResult, evidenceKindLabels, evidenceOutcomeLabels, findingStatusLabels,
   signatureLabels, signerTypeLabels,
 } from './analyzer-copy.ts';
+import { downloadReport } from './analyzer-report.ts';
 import './analyzer.css';
 import { accountUrl, transactionUrl } from './explorer.ts';
 import { renderObservedPlate, type PlateMode } from './identity-plate.ts';
@@ -40,6 +41,13 @@ function createExternalLink(text: string, url: string) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;
+}
+
+function createButton(text: string, onClick: () => void) {
+  const button = createElement('button', text);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
 }
 
 function createDefinition(term: string, detail: string | Node) {
@@ -186,13 +194,10 @@ function renderNextStep(result: AnalysisResult) {
 }
 
 function renderResult(result: AnalysisResult, onRetry: () => void) {
-  const sections: Node[] = [renderOverview(result)];
-  if (result.recognition === 'unavailable') {
-    const retry = createElement('button', 'Try again');
-    retry.type = 'button';
-    retry.addEventListener('click', onRetry);
-    sections.push(retry);
-  }
+  const actions = createElement('div', '', 'analysis-actions');
+  if (result.recognition === 'unavailable') actions.append(createButton('Try again', onRetry));
+  actions.append(createButton('Download JSON report', () => downloadReport(result)));
+  const sections: Node[] = [renderOverview(result), actions];
   if (result.accountSigning) sections.push(renderAccountSigning(result.accountSigning));
   if (result.findings.length > 0) {
     const findings = createElement('ul', '', 'finding-list');

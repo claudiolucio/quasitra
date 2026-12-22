@@ -83,6 +83,24 @@ async function checkInterface() {
       console.log(`${name}: accessible, no overflow at ${viewportWidths.join(', ')} px`);
     }
 
+    /** Downloads the report on screen and compares it with the result the analyzer returned. */
+    async function checkReport(address, expectedFileName) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        result.getByRole('button', { name: 'Download JSON report' }).click(),
+      ]);
+      assert.match(download.suggestedFilename(), expectedFileName);
+      const report = JSON.parse(await readFile(await download.path(), 'utf8'));
+      const analyzerResult = await page.evaluate(async (inspectedAddress) => {
+        const { inspectFixture } = await import('/apps/web/analyzer-fixtures.ts');
+        return JSON.parse(JSON.stringify(await inspectFixture(inspectedAddress)));
+      }, address);
+      // Synthetic fixtures are stamped on every call, so compare the time with the page instead.
+      const displayedTime = await result.locator('time').getAttribute('datetime');
+      assert.deepEqual(report, { ...analyzerResult, inspectedAt: displayedTime });
+      assert.equal(report.schemaVersion, 1);
+    }
+
     await open();
     assert.equal(await page.locator('#analyze-link').getAttribute('aria-current'), 'page');
     assert.match(await page.locator('#analyzer-notice').textContent(), /fixtures, not live/);
@@ -118,6 +136,7 @@ async function checkInterface() {
     assert.equal(await result.locator('.analysis-plate').getAttribute('data-plate-mode'), 'postquantum');
     await result.getByText('Show evidence (2)').click();
     await checkPresentation('post-quantum');
+    await checkReport(contractAddress, /^quasitra-analysis-CAGU7BGQ-2026-12-22T16-51-37Z\.json$/);
 
     await page.getByRole('button', { name: 'Unrecognized contract' }).click();
     await expectTitle('Contract not recognized');
@@ -141,6 +160,9 @@ async function checkInterface() {
       await checkPresentation(fixtureName);
     }
 
+    // An incomplete analysis is exported with its diagnostic, never as a security result.
+    await checkReport(contractAddress, /^quasitra-analysis-CAGU7BGQ-[\dTZ-]+\.json$/);
+
     // The unavailable result is still on screen: recover through its retry button.
     await page.evaluate(() => history.replaceState(null, '', '/?fixture=hybrid#analyze'));
     await result.getByRole('button', { name: 'Try again' }).click();
@@ -154,7 +176,7 @@ async function checkInterface() {
     await status.getByText(/could not finish: Simulated analyzer failure/).waitFor();
     assert.equal(await submitButton.isEnabled(), true);
     assert.deepEqual(pageErrors, []);
-    console.log('Input errors, superseded results, retry and failure recovery passed.');
+    console.log('Input errors, superseded results, JSON export, retry and failure recovery passed.');
   } finally {
     await browser?.close();
     await server.close();

@@ -38,6 +38,8 @@
 .analysis-facts dt, .evidence-list dt { color: var(--muted); }
 .analysis-facts dd, .evidence-list dd { margin: 0; overflow-wrap: anywhere; }
 
+.analysis-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
 .finding-list, .evidence-list { list-style: none; padding: 0; }
 .finding { max-width: 72ch; border-left: 3px solid var(--border); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
 .finding[data-status="pass"] { border-left-color: var(--accent); }
