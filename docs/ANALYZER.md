@@ -1,6 +1,28 @@
 # Quantum Readiness Analyzer — C02 feasibility and integration handoff
 
-**Decision: technical GO for C03.** On Stellar Testnet Protocol 30, a client can read a G-account record, match a QUASITRA instance to a locally reproduced WASM artifact, and read its mode directly from persistent instance storage. A different executable was observed and is outside the supported set. This is evidence for the narrow P0 scope, not a deployed analyzer, universal scanner, or audit. Victor's integration review is pending.
+**Technical GO.** The read-only Analyzer API now works for the bounded P0 scope on Stellar Testnet. A client can read a G-account record, match a QUASITRA instance to a locally reproduced WASM artifact, and read its mode directly from persistent instance storage. Other executables are unsupported. The browser integration and review remain pending.
+
+## Integration API
+
+```ts
+import { inspectAccount } from '../../packages/quasitra-analyzer/index.ts';
+
+const result = await inspectAccount(address, { signal: controller.signal });
+```
+
+Adjust the relative path for the importing file. Invalid address input rejects with `TypeError`; an aborted result rejects with `AbortError`. The pinned SDK does not cancel an in-flight HTTP request: abort prevents obsolete results from reaching the caller after that request completes. Separately guard against stale UI results if not using a signal. RPC failure or an entry not returned as live is `unavailable`; another executable is `unsupported`. If the executable matches but its state is malformed, the result is `recognized` with `mode: 'unknown'` and no derived findings.
+
+[`types.ts`](../packages/quasitra-analyzer/types.ts) preserves the v1 handoff and adds optional typed `observations` for UI rendering. Findings report individual properties and reference evidence IDs; `pass` is not an account grade. The `inspectedAt` timestamp describes the time of the request; classification is deterministic for the same decoded ledger data. No cache, signer, funding credentials, transaction simulation or submission API is used by the analyzer.
+
+## Test the analyzer
+
+```bash
+node --experimental-strip-types --test scripts/test-analyzer.mjs
+make build
+node --experimental-strip-types scripts/test-analyzer-testnet.mjs
+```
+
+The first command uses synthetic XDR fixtures for deterministic offline checks, not network evidence. The second test **writes only through its separately created disposable QUASITRA session** on Testnet: it creates and funds the account, then migrates it. The Analyzer observes each mode independently. The test reads the native SAC balance separately and confirms `20000000` stroops unchanged across both transitions. The two failed experiments are simulation-only and have no transaction hash. See [STATUS.md](STATUS.md#quantum-readiness-analyzer--c03c06) for the live run and [SECURITY_ASSURANCE.md](SECURITY_ASSURANCE.md) for the evidence boundaries.
 
 ## Reproduce the spike
 
@@ -36,11 +58,11 @@ Cross-checks: the native XLM SAC returned `contractExecutableStellarAsset` at le
 
 ## Handoff for Victor
 
-[`types.ts`](../packages/quasitra-analyzer/types.ts) defines the proposed JSON-safe schema and `InspectAccount` signature. It does not export an implemented `inspectAccount` function. Use the public examples above in reviews. For UI work before C03, use fixtures for `classical`, `hybrid`, `post-quantum`, and `unknown` with `evidence: []` and a visible **Development fixture — no ledger evidence** label. Do not show those fixtures in a public result.
+Use the runtime API above and the three public examples for UI integration. A `finding.evidenceIds` entry refers to the `evidence` array in the same result. For offline UI development only, fixtures for `classical`, `hybrid`, `post-quantum`, and `unknown` should use `evidence: []` and a visible **Development fixture — no ledger evidence** label. Do not show those fixtures in a public result.
 
-Expected behavior for C03/C04:
+Integration rules:
 
 - Reject invalid or unsupported address formats before RPC. A missing/archived entry or RPC error yields `unavailable`; non-allowlisted executable yields `unsupported`. For an identified implementation with malformed mode, report `unknown` with a diagnostic and make no policy finding.
 - Keep observed fields separate from policy-derived conclusions and deliberately performed experiments. Do not derive a universal security score. Omit a ledger only when unavailable and explain why; `latestLedger` is the RPC snapshot marker, not the modification ledger of every returned entry.
-- Installed `getLedgerEntries(...keys)` has no `AbortSignal` parameter. A future reader may check the signal before and after requests or use an abortable transport; the UI should ignore superseded results. This spike has no cancellation API.
-- Do not start broader support, deploy a UI, or modify the smart account in C02. The next gate is a reviewed schema and a deterministic implementation for this bounded set.
+- Keep estimates and experiment results separate from observations and policy-derived findings. Do not claim that a single requested snapshot is atomic with a separate balance read.
+- The UI must keep the existing Threat Lab usable when the Analyzer is unavailable and must not expose experimental fixtures publicly. Broader support and deployment are separate review gates.

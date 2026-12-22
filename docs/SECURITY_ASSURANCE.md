@@ -1,0 +1,11 @@
+# Analyzer security assurance
+
+| Claim | Evidence and limits |
+|---|---|
+| The Analyzer is read-only. | `inspectAccount` uses `getLedgerEntries` on the fixed Testnet endpoint. It accepts only public G- and C-addresses; there are no signing, simulation, or transaction submission paths in the package. `test-analyzer-testnet.mjs` uses an independent disposable SDK session when it needs to change state. |
+| A recognized C-account matches a reviewed implementation. | The stored executable hash must equal the exact WASM hash reproduced in the C02 build and compared byte for byte with the live `ContractCode` entry. A getter or matching `Mode` field alone is insufficient. This assumes the Stellar RPC response is trusted; it is not a cryptographic proof of ledger inclusion. |
+| A recognized mode comes from the same account record. | The instance entry supplies both executable and stored `Mode`. A missing, duplicate, wrongly typed or unsupported mode yields no derived findings. This does not prove availability of future state, account liveness after archival, or an atomic view across calls. |
+| G-account fields are observable. | Master weight, operation thresholds, and additional signer types and weights are read directly. `classical` is only emitted when there is an active observed signer and all active observed signers are Ed25519. Mixed or indeterminate composition remains unknown. No claim is made about key ownership, exposure or effective permission for a particular operation. |
+| Known policy and controlled experiments answer different questions. | Policy findings derive from reviewed code and the reported mode; they do not represent executed spends. Live tests separately show both migrations and classify copied-key and downgrade failures as simulation rejections, with no transaction hash. |
+
+The known contract does not allow signing-key replacement or downgrade. Each migration requires both registered keys and does not move assets. The Analyzer does not change or enforce those rules. It does not classify arbitrary contracts, score their readiness, perform a security audit or infer network-wide quantum safety. See [Threat Model](THREAT_MODEL.md), [Security Invariants](SECURITY_INVARIANTS.md) and [ledger evidence](STATUS.md#quantum-readiness-analyzer--c03c06).
