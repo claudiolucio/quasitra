@@ -26,6 +26,8 @@ The script uses only public addresses and `getLedgerEntries` on `https://soroban
 
 A separate probe for syntactically valid address `GDN5SPAGT3CMCMFQPORHTRYNTHS7AUVQJXRHC4KC26FY7QO53VRQXJXX` returned zero entries at ledger `6382849`. This establishes “not returned by this RPC call,” not permanent nonexistence. Only the Post-Quantum instance mode was read live by this spike; the before/after analyzer integration remains C05.
 
+Cross-checks: the native XLM SAC returned `contractExecutableStellarAsset` at ledger `6382861` and has no WASM hash to compare. The fresh C01 account `CBK22DLJH72BCBT3FVMVPRRSVNA575TNDPYIHEFAXN27ANOVUR7T2WHW` also returned `scvU32(2)` at ledger `6382862`, with deployed bytes matching the build from the clean checkout.
+
 ## Code provenance and read consistency
 
 - The account instance points to SHA-256 `a8911e522fd12a9bc1e074018d4587b2136ad7f3c70f2e125426a5fec6d47e73`. Its `ContractCode` entry returned 7,336 bytes that matched the local built WASM byte for byte. The instance and code calls both reported ledger `6382845`, but separate calls do not guarantee an atomic snapshot.
