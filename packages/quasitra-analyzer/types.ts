@@ -1,4 +1,4 @@
-/** Proposed C02 handoff. The runtime analyzer is not implemented in this milestone. */
+/** Versioned, JSON-safe result shared with the Threat Lab. */
 export type SecurityMode = 'classical' | 'hybrid' | 'post-quantum' | 'unknown';
 export type EvidenceKind = 'observed' | 'policy-derived' | 'experiment';
 export type FindingStatus = 'pass' | 'fail' | 'unknown' | 'not-applicable';
@@ -25,6 +25,11 @@ export interface Finding {
   recommendation?: string;
 }
 
+export type Observations =
+  | { kind: 'G'; thresholds: { master: number; low: number; medium: number; high: number };
+      additionalSigners: { type: string; weight: number }[] }
+  | { kind: 'C'; executable: string; codeHash?: string; storedMode?: number };
+
 export interface AnalysisResult {
   schemaVersion: 1;
   address: string;
@@ -33,6 +38,7 @@ export interface AnalysisResult {
   accountKind: 'G' | 'C' | 'unknown';
   recognition: 'recognized' | 'unsupported' | 'unavailable';
   implementation?: { name: string; codeHash: string; sourceCommit?: string };
+  observations?: Observations;
   mode: SecurityMode;
   findings: Finding[];
   evidence: Evidence[];
