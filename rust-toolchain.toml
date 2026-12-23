@@ -1,0 +1,6 @@
+# Keeps contract WASM hashes reproducible across machines.
+[toolchain]
+channel = "1.98.0"
+profile = "minimal"
+components = ["rustfmt"]
+targets = ["wasm32v1-none"]
