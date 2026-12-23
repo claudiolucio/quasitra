@@ -11,6 +11,7 @@
         <div class="masthead"><span>QUASITRA / Stellar Hacks: Full Orbit 2026</span><span>Stellar Testnet · Protocol 30</span></div>
         <nav class="page-nav" aria-label="Project sections">
           <a href="#overview" aria-current="page">Project</a>
+          <a id="analyze-link" href="#analyze">Analyze</a>
           <a href="#demo">Threat Lab</a>
           <a href="#protocol">Protocol</a>
           <a href="#references">References</a>
@@ -140,6 +141,32 @@
           </section>
         </div>
       </section>
+      <section id="analyze" class="project-section" aria-labelledby="analyze-title" tabindex="-1" hidden>
+        <h1 id="analyze-title" class="view-title">Which keys can spend from this account?</h1>
+        <p>Enter a public address on Stellar Testnet. The analyzer reads its signing rules from the ledger and shows the evidence. It never signs or sends anything.</p>
+        <p id="analyzer-notice" class="analyzer-notice" hidden></p>
+        <form id="analyzer-form" class="analyzer-form" novalidate>
+          <label for="analyzer-address">Testnet address</label>
+          <div class="analyzer-field">
+            <input id="analyzer-address" name="address" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="analyzer-help analyzer-error">
+            <button id="analyzer-submit" type="submit" disabled>Analyze</button>
+          </div>
+          <small id="analyzer-help">Starts with G (account) or C (smart account). Never enter a secret key.</small>
+          <p id="analyzer-error" class="analyzer-error" role="alert"></p>
+          <div class="analyzer-examples">
+            <span>Or try an example:</span>
+            <button type="button" data-example-address="GBKEMWONYVP7CR72VM5J5J3ANGSJUI6RXHBVSHQIJJNVBG5GBS75MSSJ">Classical account</button>
+            <button type="button" data-example-address="CANGTZGTMFCBATOWWHGSOPJ2ZIX3RWBQCKRDICUGQSKDWYTYIQ43YCGO">QUASITRA account</button>
+            <button type="button" data-example-address="CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC">Unrecognized contract</button>
+          </div>
+        </form>
+        <p id="analyzer-status" role="status" aria-live="polite"></p>
+        <div id="analyzer-outdated" class="analyzer-outdated" role="status" hidden>
+          <p>A migration was sent for this account after this reading. The mode below may no longer be current.</p>
+          <button id="analyzer-refresh" type="button">Analyze again</button>
+        </div>
+        <div id="analyzer-result"></div>
+      </section>
       <section id="protocol" class="project-section" aria-labelledby="protocol-title" tabindex="-1" hidden>
         <p class="section-label">Protocol</p>
         <h1 id="protocol-title" class="view-title">Change authorization, not the account</h1>
@@ -233,6 +260,7 @@
         <li>PostQuantum <small>New key required</small></li>
       </ol>
       <p id="rule" class="rule">Think of a key as permission to approve a payment. The treasury keeps the same address as its approval rule changes.</p>
+      <button id="analyze-demo" type="button" hidden>Analyze this account</button>
       </div>
       </div>
       <details class="manual-actions">

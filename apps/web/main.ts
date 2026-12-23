@@ -1,6 +1,10 @@
+/// <reference types="vite/client" />
 import { Address, Keypair, rpc } from '@stellar/stellar-sdk';
+import { inspectAccount } from '../../packages/quasitra-analyzer/index.ts';
 import { createSession, modes, type Mode } from '../../packages/quasitra-sdk/index.ts';
 import './style.css';
+import { mountAnalyzer, type AnalyzerOptions } from './analyzer.ts';
+import { transactionUrl } from './explorer.ts';
 import { mountPlates, renderLivePlate } from './identity-plate.ts';
 
 type Session = ReturnType<typeof createSession>;
@@ -44,9 +48,10 @@ const guidedNext = element<HTMLButtonElement>('#guided-next');
 const commandForm = element<HTMLFormElement>('#command-form');
 const commandInput = element<HTMLInputElement>('#command');
 const rule = element('#rule');
+const analyzeDemo = element<HTMLButtonElement>('#analyze-demo');
 const timeline = document.querySelectorAll('.timeline li');
 const navigation = document.querySelectorAll<HTMLAnchorElement>('.page-nav a');
-const views = ['overview', 'demo', 'protocol', 'references'].map((id) => element(`#${id}`));
+const views = ['overview', 'analyze', 'demo', 'protocol', 'references'].map((id) => element(`#${id}`));
 const terminal = element('.terminal');
 const operationPanel = element('#operation');
 const operationFields = element('#operation-fields');
@@ -80,10 +85,6 @@ function xlm(stroops: bigint) {
   return `${whole}${fraction ? `.${fraction}` : ''} XLM`;
 }
 
-function explorer(hash: string) {
-  return `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`;
-}
-
 type EventKind = 'command' | 'step' | 'pending' | 'confirmed' | 'blocked' | 'error';
 
 function evidence(text: string, hash?: string, kind: EventKind = 'step') {
@@ -100,7 +101,7 @@ function evidence(text: string, hash?: string, kind: EventKind = 'step') {
   entry.append(time, ' ', tag, ' ', text);
   if (hash) {
     const link = document.createElement('a');
-    link.href = explorer(hash);
+    link.href = transactionUrl(hash);
     link.textContent = ` · ${hash.slice(0, 10)}…`;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -116,6 +117,8 @@ function render() {
   pay.disabled = attack.disabled = busy || !demo || !!demo.uncertain || demo.balance < payment;
   migrate.disabled = busy || !demo || !!demo.uncertain || demo.mode === 2;
   downgrade.disabled = busy || !demo || !!demo.uncertain || demo.mode === 0;
+  analyzeDemo.hidden = !demo;
+  analyzeDemo.disabled = busy;
   account.textContent = demo?.wallet.address.toString() ?? 'Not deployed';
   if (demo) account.href = `https://lab.stellar.org/r/testnet/contract/${demo.wallet.address}`;
   else account.removeAttribute('href');
@@ -159,7 +162,7 @@ function renderReceipt() {
   operationExplanation.textContent = receipt.explanation;
   operationLink.hidden = !receipt.hash;
   if (receipt.hash) {
-    operationLink.href = explorer(receipt.hash);
+    operationLink.href = transactionUrl(receipt.hash);
     operationLink.textContent = `Explorer: ${receipt.hash}`;
   } else {
     operationLink.removeAttribute('href');
@@ -450,7 +453,9 @@ async function migrationAction(reverse: boolean) {
     logSimulation(sim);
     result.state = 'Sending';
     renderReceipt();
-    const confirmed = await session.submit(`${modes[mode]} → ${modes[target]}`, tx);
+    // An unconfirmed migration may still have reached the ledger, so any earlier reading is outdated.
+    const confirmed = await session.submit(`${modes[mode]} → ${modes[target]}`, tx)
+      .finally(() => analyzer.markOutdated(wallet.address.toString()));
     result.state = 'Confirmed';
     result.hash = confirmed.txHash;
     result.ledger = confirmed.ledger;
@@ -464,6 +469,21 @@ async function migrationAction(reverse: boolean) {
   });
 }
 
+/** Development builds can replace the live reader with offline fixtures through `?fixture=<name>`. */
+async function chooseAnalyzerSource(): Promise<AnalyzerOptions> {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('fixture')) {
+    const { fixtureNotice, inspectFixture } = await import('./analyzer-fixtures.ts');
+    return { inspectAccount: inspectFixture, notice: fixtureNotice };
+  }
+  return { inspectAccount };
+}
+
+const analyzer = mountAnalyzer(await chooseAnalyzerSource());
+analyzeDemo.addEventListener('click', () => {
+  if (!demo) return;
+  location.hash = 'analyze';
+  analyzer.inspect(demo.wallet.address.toString());
+});
 pay.addEventListener('click', () => void paymentAction(false));
 attack.addEventListener('click', () => void paymentAction(true));
 migrate.addEventListener('click', () => void migrationAction(false));

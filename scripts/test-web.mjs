@@ -1,16 +1,42 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { launchBrowser } from './launch-browser.mjs';
+
+/** Runs the public examples and a transport failure against live Testnet, without a demo account. */
+async function checkAnalyzerExamples(page, siteUrl) {
+  page.setDefaultTimeout(30_000);
+  await page.goto(new URL('#analyze', siteUrl).href);
+  const result = page.locator('#analyzer-result');
+  const expectTitle = (title) => result.getByRole('heading', { name: title, exact: true }).waitFor();
+  assert.equal(await page.locator('#analyzer-notice').isVisible(), false);
+  for (const [example, title] of [
+    ['Classical account', 'Classical authorization'],
+    ['QUASITRA account', 'Post-quantum authorization'],
+    ['Unrecognized contract', 'Contract not recognized'],
+  ]) {
+    await page.getByRole('button', { name: example }).click();
+    await expectTitle(title);
+    console.log(`Analyzer example on live Testnet: ${example} → ${title}`);
+  }
+  const testnetRpc = 'https://soroban-testnet.stellar.org/';
+  await page.route(testnetRpc, (route) => route.abort());
+  await page.getByRole('button', { name: 'QUASITRA account' }).click();
+  await expectTitle('Testnet could not be read');
+  assert.equal(await result.locator('.finding').count(), 0);
+  await page.unroute(testnetRpc);
+  await result.getByRole('button', { name: 'Try again' }).click();
+  await expectTitle('Post-quantum authorization');
+  console.log('Analyzer RPC failure produced no finding, and retry recovered.');
+  await page.close();
+}
 
 const server = process.env.WEB_TEST_URL ? undefined
   : await preview({ preview: { host: '127.0.0.1', port: 4174, strictPort: true } });
 let browser;
 try {
-  browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
-  });
+  browser = await launchBrowser();
   const captureDir = process.env.WEB_CAPTURE_DIR;
   if (captureDir) await mkdir(captureDir, { recursive: true });
   const page = await browser.newPage(captureDir ? { viewport: { width: 1440, height: 1000 } } : {});
@@ -23,7 +49,9 @@ try {
   }
   page.setDefaultTimeout(120_000);
   page.on('pageerror', (error) => console.error('Browser error:', error.message));
-  assert.equal((await page.goto(process.env.WEB_TEST_URL ?? 'http://127.0.0.1:4174')).status(), 200);
+  const siteUrl = process.env.WEB_TEST_URL ?? 'http://127.0.0.1:4174';
+  assert.equal((await page.goto(siteUrl)).status(), 200);
+  await checkAnalyzerExamples(await browser.newPage(), siteUrl);
   await capture('01-project');
   await page.getByRole('link', { name: 'Launch Threat Lab', exact: true }).click();
   await page.locator('.page-nav a[aria-current="page"][href="#demo"]').waitFor();
@@ -37,6 +65,31 @@ try {
     const status = await page.locator('#status').textContent();
     assert.equal(status, expected);
     console.log(status);
+  }
+
+  const analysis = page.locator('#analyzer-result');
+  const backToLab = async () => {
+    await page.locator('.page-nav a[href="#demo"]').click();
+    await page.locator('#demo').waitFor();
+  };
+
+  /** Reads the demo account through the analyzer and expects the mode the lab just reached. */
+  async function verifyInAnalyzer(treasury, title, readings) {
+    await page.getByRole('button', { name: 'Analyze this account' }).click();
+    await analysis.getByRole('heading', { name: title, exact: true }).waitFor();
+    assert.equal(await analysis.locator('.analysis-facts a').first().textContent(), treasury);
+    assert.equal(await page.locator('#analyzer-outdated').isVisible(), false);
+    const modeNames = (await analysis.getByRole('list', { name: 'Modes observed in this tab' })
+      .getByRole('listitem').allTextContents()).map((reading) => reading.split(' · ')[0]);
+    assert.deepEqual(modeNames, readings);
+    console.log(`Analyzer read ${title} from ${treasury}`);
+    await backToLab();
+  }
+
+  async function expectOutdatedAnalysis() {
+    await page.locator('#analyze-link').click();
+    await page.locator('#analyzer-outdated').getByText(/migration was sent/).waitFor();
+    await backToLab();
   }
 
   async function confirm(selector) {
@@ -70,6 +123,7 @@ try {
   assert.equal(await text('#mode'), 'Classical');
   assert.equal(await livePlate.getAttribute('data-plate-mode'), 'classical');
   await capture('02-account', '.summary');
+  await verifyInAnalyzer(address, 'Classical authorization', []);
   await page.getByRole('link', { name: 'References', exact: true }).click();
   await page.getByRole('heading', { name: 'On-chain references' }).waitFor();
   assert.equal(await page.locator('#guide-action').isVisible(), false);
@@ -100,6 +154,8 @@ try {
   assert.equal(await livePlate.locator('.plate-boundary').getAttribute('d'), boundary);
   await capture('04-hybrid', '#operation');
   await capture('plate-confirmed', '.live-instrument');
+  await expectOutdatedAnalysis();
+  await verifyInAnalyzer(address, 'Hybrid authorization', ['Classical', 'Hybrid']);
   const rpcEndpoint = 'https://soroban-testnet.stellar.org/';
   let disconnected = false;
   const disconnectSimulation = (route) => {
@@ -141,6 +197,18 @@ try {
   assert.equal(await livePlate.getAttribute('data-plate-mode'), 'postquantum');
   assert.equal(await livePlate.locator('.plate-boundary').getAttribute('d'), boundary);
   await capture('07-post-quantum', '#operation');
+  await expectOutdatedAnalysis();
+  await verifyInAnalyzer(address, 'Post-quantum authorization', ['Classical', 'Hybrid', 'Post-quantum']);
+  await page.locator('#analyze-link').click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download JSON report' }).click(),
+  ]);
+  const report = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(report.address, address);
+  assert.equal(report.mode, 'post-quantum');
+  assert.ok(report.evidence.every(({ ledger }) => ledger > 0));
+  await capture('analyzer-post-quantum', '.analysis-overview');
+  await backToLab();
   await developer.check();
   assert.equal(await prompt.inputValue(), 'transfer --signer owner');
   await confirm('#guide-action');
