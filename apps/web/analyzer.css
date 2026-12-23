@@ -16,7 +16,7 @@
 .analyzer-error { color: var(--alert); }
 .analyzer-error:empty { display: none; }
 .analyzer-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .8rem; }
-.analyzer-notice { border: 1px dashed var(--alert); padding: .5rem .75rem; }
+.analyzer-notice, .analyzer-outdated { border: 1px dashed var(--alert); padding: .5rem .75rem; }
 
 .analysis-overview {
   display: grid;
@@ -38,6 +38,7 @@
 .analysis-facts dt, .evidence-list dt { color: var(--muted); }
 .analysis-facts dd, .evidence-list dd { margin: 0; overflow-wrap: anywhere; }
 
+.analysis-readings { padding-left: 1.25rem; }
 .analysis-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .finding-list, .evidence-list { list-style: none; padding: 0; }
@@ -48,6 +49,7 @@
 .finding-status { font-size: .88rem; color: var(--muted); }
 [data-status="pass"] .finding-status { color: var(--accent); }
 [data-status="fail"] .finding-status { color: var(--alert); }
+.finding p, .evidence-list p, #analyzer-result > ul li { overflow-wrap: anywhere; }
 .finding-note { color: var(--muted); font-size: .88rem; }
 .finding summary { cursor: pointer; }
 

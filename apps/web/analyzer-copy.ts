@@ -1,6 +1,5 @@
 import type {
-  AccountSignerType, AnalysisResult, DiagnosticCode, Evidence, EvidenceKind, FindingStatus, SecurityMode,
-  SignatureAlgorithm,
+  AnalysisResult, Evidence, EvidenceKind, FindingStatus, SecurityMode,
 } from '../../packages/quasitra-analyzer/types.ts';
 
 type Outcome = NonNullable<Evidence['outcome']>;
@@ -27,43 +26,22 @@ export const evidenceOutcomeLabels: Record<Outcome, string> = {
   error: 'Read failed',
 };
 
-export const signatureLabels: Record<SignatureAlgorithm, string> = {
-  ed25519: 'Ed25519',
-  'ml-dsa-65': 'ML-DSA-65',
+const signerTypeLabels: Record<string, string> = {
+  signerKeyTypeEd25519: 'Ed25519 key',
+  signerKeyTypeEd25519SignedPayload: 'Ed25519 signed payload',
+  signerKeyTypePreAuthTx: 'Pre-authorized transaction',
+  signerKeyTypeHashX: 'SHA-256 hash',
 };
 
-export const signerTypeLabels: Record<AccountSignerType, string> = {
-  ed25519: 'Ed25519 key',
-  'ed25519-signed-payload': 'Ed25519 signed payload',
-  'pre-authorized-transaction': 'Pre-authorized transaction',
-  'sha256-hash': 'SHA-256 hash',
-};
+export function describeSignerType(signerType: string) {
+  return signerTypeLabels[signerType] ?? signerType;
+}
 
-const diagnosticHeadlines: Record<DiagnosticCode, Headline> = {
-  'account-not-returned': {
-    title: 'Account not found on Testnet',
-    explanation: 'Testnet returned no entry for this address. It may never have been created, or it may be archived or removed by a Testnet reset. Check that the address belongs to Testnet.',
-  },
-  'code-not-returned': {
-    title: 'Contract code not available',
-    explanation: 'The contract exists, but Testnet did not return its code. The code may be archived, so its rules cannot be identified.',
-  },
-  'rpc-unavailable': {
-    title: 'Testnet could not be reached',
-    explanation: 'The account was not read, so nothing is known about its rules. Check your connection or try again shortly.',
-  },
-  'rpc-timeout': {
-    title: 'Testnet took too long to answer',
-    explanation: 'The account was not read, so nothing is known about its rules. Try again shortly.',
-  },
-  'malformed-response': {
-    title: 'Testnet returned unreadable data',
-    explanation: 'The response could not be decoded, so no rule was inferred from it.',
-  },
-  'malformed-mode': {
-    title: 'Authorization mode not determined',
-    explanation: 'The contract was recognized, but its stored mode is missing or invalid, so its rules cannot be stated.',
-  },
+export const modeLabels: Record<SecurityMode, string> = {
+  classical: 'Classical',
+  hybrid: 'Hybrid',
+  'post-quantum': 'Post-quantum',
+  unknown: 'Not determined',
 };
 
 const recognizedHeadlines: Record<SecurityMode, Headline> = {
@@ -81,16 +59,20 @@ const recognizedHeadlines: Record<SecurityMode, Headline> = {
   },
   unknown: {
     title: 'Authorization mode not determined',
-    explanation: 'The account was recognized, but its rules could not be read reliably.',
+    explanation: 'The account was read, but its signing rules could not be classified reliably.',
   },
 };
 
-export function describeResult({ diagnostic, recognition, mode }: AnalysisResult): Headline {
-  if (diagnostic) return diagnosticHeadlines[diagnostic.code];
+export function describeResult({ evidence, recognition, mode }: AnalysisResult): Headline {
   if (recognition === 'unavailable') {
-    return {
-      title: 'Testnet returned no usable result',
-      explanation: 'The account may be missing or archived, or the network may be unreachable. This is not a security finding.',
+    // The engine attaches a ledger only when Testnet answered the request.
+    const testnetAnswered = evidence.some(({ ledger }) => ledger !== undefined);
+    return testnetAnswered ? {
+      title: 'No live account found',
+      explanation: 'Testnet returned no usable entry for this address. It may never have been created, or it may be archived or removed by a Testnet reset. This is not a security finding.',
+    } : {
+      title: 'Testnet could not be read',
+      explanation: 'The account was not read, so nothing is known about its rules. Check your connection or try again shortly.',
     };
   }
   if (recognition === 'unsupported') {

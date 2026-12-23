@@ -1,17 +1,19 @@
 import { StrKey } from '@stellar/stellar-sdk';
 import type {
-  AccountSigning, AnalysisResult, Evidence, Finding, InspectAccount, SecurityMode,
+  AnalysisResult, Evidence, Finding, InspectAccount, Observations, SecurityMode,
 } from '../../packages/quasitra-analyzer/types.ts';
 import {
-  describeNextStep, describeResult, evidenceKindLabels, evidenceOutcomeLabels, findingStatusLabels,
-  signatureLabels, signerTypeLabels,
+  describeNextStep, describeResult, describeSignerType, evidenceKindLabels, evidenceOutcomeLabels,
+  findingStatusLabels, modeLabels,
 } from './analyzer-copy.ts';
 import { downloadReport } from './analyzer-report.ts';
 import './analyzer.css';
 import { accountUrl, transactionUrl } from './explorer.ts';
 import { renderObservedPlate, type PlateMode } from './identity-plate.ts';
 
-type AnalyzerOptions = { inspectAccount: InspectAccount; notice?: string };
+export type AnalyzerOptions = { inspectAccount: InspectAccount; notice?: string };
+type AccountObservations = Extract<Observations, { kind: 'G' }>;
+type Reading = { mode: SecurityMode; ledger?: number };
 
 const plateModes: Record<SecurityMode, PlateMode> = {
   classical: 'classical',
@@ -126,10 +128,6 @@ function renderOverview(result: AnalysisResult) {
   const readout = document.createElement('div');
   const facts = createElement('dl', '', 'analysis-facts');
   facts.append(createDefinition('Address', createExternalLink(result.address, accountUrl(result.address))));
-  if (result.requiredSignatures?.length) {
-    const signatures = result.requiredSignatures.map((algorithm) => signatureLabels[algorithm]).join(' + ');
-    facts.append(createDefinition('Signatures required to spend', signatures));
-  }
   if (result.implementation) {
     const { name, codeHash, sourceCommit } = result.implementation;
     facts.append(createDefinition('Recognized as', name), createDefinition('Code hash', codeHash));
@@ -140,28 +138,30 @@ function renderOverview(result: AnalysisResult) {
   }));
   inspectedAt.dateTime = result.inspectedAt;
   facts.append(createDefinition('Network', 'Stellar Testnet'), createDefinition('Checked', inspectedAt));
-  if (result.diagnostic) facts.append(createDefinition('Technical detail', result.diagnostic.detail));
   readout.append(createElement('h2', title), createElement('p', explanation), facts);
   overview.append(plate, readout);
   return overview;
 }
 
-function renderAccountSigning({ signers, thresholds }: AccountSigning) {
+function renderAccountSigning({ additionalSigners, thresholds }: AccountObservations) {
   const section = document.createElement('section');
   const table = createElement('table', '', 'signer-table');
   table.createCaption().textContent = 'Signers registered on the account';
   const header = table.createTHead().insertRow();
-  for (const columnName of ['Type', 'Public key', 'Weight']) {
+  for (const columnName of ['Type', 'Weight']) {
     const headerCell = createElement('th', columnName);
     headerCell.scope = 'col';
     header.append(headerCell);
   }
   const body = table.createTBody();
-  for (const signer of signers) {
+  const signers = [
+    { label: 'Ed25519 master key', weight: thresholds.master },
+    ...additionalSigners.map(({ type, weight }) => ({ label: describeSignerType(type), weight })),
+  ];
+  for (const { label, weight } of signers) {
     const row = body.insertRow();
-    for (const value of [signerTypeLabels[signer.type], signer.key, String(signer.weight)]) {
-      row.insertCell().textContent = value;
-    }
+    row.insertCell().textContent = label;
+    row.insertCell().textContent = String(weight);
   }
   section.append(
     createElement('h3', 'Signers and thresholds'),
@@ -170,6 +170,28 @@ function renderAccountSigning({ signers, thresholds }: AccountSigning) {
       + 'An operation needs signers whose combined weight reaches its threshold.'),
   );
   return section;
+}
+
+/** Evidence that no finding cites, such as a failed read or an unrecognized executable. */
+function renderUncitedEvidence({ evidence, findings }: AnalysisResult) {
+  const citedIds = new Set(findings.flatMap(({ evidenceIds }) => evidenceIds));
+  const uncitedEvidence = evidence.filter(({ id }) => !citedIds.has(id));
+  if (uncitedEvidence.length === 0) return [];
+  const evidenceList = createElement('ul', '', 'evidence-list');
+  evidenceList.append(...uncitedEvidence.map(renderEvidence));
+  return [createElement('h3', 'Evidence'), evidenceList];
+}
+
+function renderReadings(readings: Reading[]) {
+  if (readings.length < 2) return [];
+  const heading = createElement('h3', 'Modes observed in this tab');
+  heading.id = 'analysis-readings-title';
+  const list = createElement('ol', '', 'analysis-readings');
+  list.setAttribute('aria-labelledby', heading.id);
+  list.append(...readings.map(({ mode, ledger }) => createElement(
+    'li', ledger === undefined ? modeLabels[mode] : `${modeLabels[mode]} · ledger ${ledger}`,
+  )));
+  return [heading, createElement('p', 'Same address, read again after its authorization changed.'), list];
 }
 
 function renderNextStep(result: AnalysisResult) {
@@ -193,17 +215,18 @@ function renderNextStep(result: AnalysisResult) {
   return section;
 }
 
-function renderResult(result: AnalysisResult, onRetry: () => void) {
+function renderResult(result: AnalysisResult, readings: Reading[], onRetry: () => void) {
   const actions = createElement('div', '', 'analysis-actions');
   if (result.recognition === 'unavailable') actions.append(createButton('Try again', onRetry));
   actions.append(createButton('Download JSON report', () => downloadReport(result)));
-  const sections: Node[] = [renderOverview(result), actions];
-  if (result.accountSigning) sections.push(renderAccountSigning(result.accountSigning));
+  const sections: Node[] = [renderOverview(result), actions, ...renderReadings(readings)];
+  if (result.observations?.kind === 'G') sections.push(renderAccountSigning(result.observations));
   if (result.findings.length > 0) {
     const findings = createElement('ul', '', 'finding-list');
     findings.append(...result.findings.map((finding) => renderFinding(finding, result.evidence)));
     sections.push(createElement('h3', 'Findings'), findings);
   }
+  sections.push(...renderUncitedEvidence(result));
   const nextStep = renderNextStep(result);
   if (nextStep) sections.push(nextStep);
   if (result.limitations.length > 0) {
@@ -220,7 +243,20 @@ export function mountAnalyzer({ inspectAccount, notice }: AnalyzerOptions) {
   const status = requireElement('#analyzer-status');
   const resultPanel = requireElement('#analyzer-result');
   const noticePanel = requireElement('#analyzer-notice');
+  const outdatedPanel = requireElement('#analyzer-outdated');
+  const readingsByAddress = new Map<string, Reading[]>();
   let activeRequest: AbortController | undefined;
+  let currentAddress: string | undefined;
+
+  /** Keeps one entry per mode change, so a transition stays visible after the account is read again. */
+  function recordReading({ address, evidence, mode, recognition }: AnalysisResult) {
+    const readings = readingsByAddress.get(address) ?? [];
+    if (recognition === 'recognized' && mode !== 'unknown' && readings.at(-1)?.mode !== mode) {
+      readings.push({ mode, ledger: evidence.find(({ ledger }) => ledger !== undefined)?.ledger });
+      readingsByAddress.set(address, readings);
+    }
+    return readings;
+  }
 
   function showInputProblem(problem: string | undefined) {
     inputError.textContent = problem ?? '';
@@ -230,6 +266,8 @@ export function mountAnalyzer({ inspectAccount, notice }: AnalyzerOptions) {
   async function analyze(address: string) {
     activeRequest?.abort();
     activeRequest = undefined;
+    currentAddress = undefined;
+    outdatedPanel.hidden = true;
     resultPanel.replaceChildren();
     resultPanel.removeAttribute('aria-busy');
     status.textContent = '';
@@ -244,12 +282,13 @@ export function mountAnalyzer({ inspectAccount, notice }: AnalyzerOptions) {
 
     const request = new AbortController();
     activeRequest = request;
+    currentAddress = address;
     resultPanel.setAttribute('aria-busy', 'true');
     status.textContent = 'Reading the account from Testnet…';
     try {
       const result = await inspectAccount(address, { signal: request.signal });
       if (request.signal.aborted) return;
-      resultPanel.replaceChildren(...renderResult(result, () => void analyze(address)));
+      resultPanel.replaceChildren(...renderResult(result, recordReading(result), () => void analyze(address)));
       const { title } = describeResult(result);
       status.textContent = result.recognition === 'unavailable'
         ? `Analysis incomplete: ${title}.` : `Analysis finished: ${title}.`;
@@ -274,5 +313,17 @@ export function mountAnalyzer({ inspectAccount, notice }: AnalyzerOptions) {
   });
   noticePanel.textContent = notice ?? '';
   noticePanel.hidden = !notice;
+  requireElement('#analyzer-refresh').addEventListener('click', () => void analyze(addressInput.value.trim()));
   submitButton.disabled = false;
+
+  return {
+    inspect(address: string) {
+      addressInput.value = address;
+      void analyze(address);
+    },
+    /** Warns that the reading on screen, or still loading, may predate a change to this account. */
+    markOutdated(address: string) {
+      if (address === currentAddress) outdatedPanel.hidden = false;
+    },
+  };
 }

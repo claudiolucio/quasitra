@@ -13,7 +13,8 @@ import { launchBrowser } from './launch-browser.mjs';
 const runFile = promisify(execFile);
 const captureDirectory = process.env.WEB_CAPTURE_DIR;
 const viewportWidths = [320, 390, 1440];
-const contractAddress = 'CAGU7BGQF74PL3I5HMYZULHVCN3ZS534WK6SZZYL5ND43TYMX7ACGQQD';
+const accountAddress = 'GBKEMWONYVP7CR72VM5J5J3ANGSJUI6RXHBVSHQIJJNVBG5GBS75MSSJ';
+const contractAddress = 'CANGTZGTMFCBATOWWHGSOPJ2ZIX3RWBQCKRDICUGQSKDWYTYIQ43YCGO';
 
 /** Builds in a separate process because the development server sets NODE_ENV for this one. */
 async function checkProductionBuild() {
@@ -52,8 +53,7 @@ async function checkInterface() {
     const submitButton = page.getByRole('button', { name: 'Analyze', exact: true });
 
     async function open(fixtureName) {
-      const query = fixtureName ? `?fixture=${fixtureName}` : '';
-      await page.goto(`http://127.0.0.1:4176/${query}#analyze`);
+      await page.goto(`http://127.0.0.1:4176/?fixture=${fixtureName}#analyze`);
       await page.waitForFunction(() => !document.querySelector('#analyzer-submit').disabled);
     }
 
@@ -84,24 +84,24 @@ async function checkInterface() {
     }
 
     /** Downloads the report on screen and compares it with the result the analyzer returned. */
-    async function checkReport(address, expectedFileName) {
+    async function checkReport(address) {
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         result.getByRole('button', { name: 'Download JSON report' }).click(),
       ]);
-      assert.match(download.suggestedFilename(), expectedFileName);
+      assert.match(download.suggestedFilename(), /^quasitra-analysis-CANGTZGT-\d{4}-\d\d-\d\dT[\d-]{8}Z\.json$/);
       const report = JSON.parse(await readFile(await download.path(), 'utf8'));
       const analyzerResult = await page.evaluate(async (inspectedAddress) => {
         const { inspectFixture } = await import('/apps/web/analyzer-fixtures.ts');
         return JSON.parse(JSON.stringify(await inspectFixture(inspectedAddress)));
       }, address);
-      // Synthetic fixtures are stamped on every call, so compare the time with the page instead.
+      // Every reading is stamped when it starts, so compare the time with the page instead.
       const displayedTime = await result.locator('time').getAttribute('datetime');
       assert.deepEqual(report, { ...analyzerResult, inspectedAt: displayedTime });
       assert.equal(report.schemaVersion, 1);
     }
 
-    await open();
+    await open('examples');
     assert.equal(await page.locator('#analyze-link').getAttribute('aria-current'), 'page');
     assert.match(await page.locator('#analyzer-notice').textContent(), /fixtures, not live/);
     await checkPresentation('initial');
@@ -122,9 +122,9 @@ async function checkInterface() {
     assert.equal(await result.getAttribute('aria-busy'), 'true');
     await expectTitle('Classical authorization');
     await result.getByRole('heading', { name: 'What a G-account can do' }).waitFor();
-    await result.getByRole('row', { name: /Ed25519 key G[A-Z2-7]{55} 1/ }).waitFor();
+    await result.getByRole('row', { name: 'Ed25519 master key 1' }).waitFor();
     await result.getByText('Show evidence (1)').click();
-    await result.getByText('6386927').waitFor();
+    await result.getByText('6386927', { exact: true }).waitFor();
     await checkPresentation('classical-g');
 
     // The slower G-address response arrives after the contract result and must be discarded.
@@ -134,40 +134,50 @@ async function checkInterface() {
     await page.waitForTimeout(600);
     await expectTitle('Post-quantum authorization');
     assert.equal(await result.locator('.analysis-plate').getAttribute('data-plate-mode'), 'postquantum');
-    await result.getByText('Show evidence (2)').click();
+    await result.getByText('Show evidence (3)').first().click();
     await checkPresentation('post-quantum');
-    await checkReport(contractAddress, /^quasitra-analysis-CAGU7BGQ-2026-12-22T16-51-37Z\.json$/);
+    await checkReport(contractAddress);
 
     await page.getByRole('button', { name: 'Unrecognized contract' }).click();
     await expectTitle('Contract not recognized');
     assert.equal(await result.locator('.finding').count(), 0);
+    await result.getByRole('heading', { name: 'Evidence', exact: true }).waitFor();
+    await result.getByText('Executable: contractExecutableStellarAsset.').waitFor();
     await checkPresentation('unsupported');
 
-    for (const [fixtureName, title, outcome] of [
-      ['classical', 'Classical authorization'],
-      ['hybrid', 'Hybrid authorization'],
-      ['malformed-mode', 'Authorization mode not determined'],
-      ['account-not-returned', 'Account not found on Testnet', 'incomplete'],
-      ['code-not-returned', 'Contract code not available', 'incomplete'],
-      ['malformed-response', 'Testnet returned unreadable data', 'incomplete'],
-      ['rpc-timeout', 'Testnet took too long to answer', 'incomplete'],
-      ['rpc-unavailable', 'Testnet could not be reached', 'incomplete'],
+    for (const [fixtureName, address, title, outcome] of [
+      ['classical', contractAddress, 'Classical authorization'],
+      ['hybrid', contractAddress, 'Hybrid authorization'],
+      ['malformed-mode', contractAddress, 'Authorization mode not determined'],
+      ['mixed-signers', accountAddress, 'Authorization mode not determined'],
+      ['not-returned', contractAddress, 'No live account found', 'incomplete'],
+      ['rpc-unavailable', contractAddress, 'Testnet could not be read', 'incomplete'],
     ]) {
       await open(fixtureName);
-      await analyze(contractAddress);
+      await analyze(address);
       await expectTitle(title, outcome);
-      await result.getByText('Development fixture — no ledger evidence.').waitFor();
+      await result.getByText('Development fixture. Synthetic ledger data, not a Testnet result.').waitFor();
       await checkPresentation(fixtureName);
     }
 
     // An incomplete analysis is exported with its diagnostic, never as a security result.
-    await checkReport(contractAddress, /^quasitra-analysis-CAGU7BGQ-[\dTZ-]+\.json$/);
+    await checkReport(contractAddress);
 
     // The unavailable result is still on screen: recover through its retry button.
     await page.evaluate(() => history.replaceState(null, '', '/?fixture=hybrid#analyze'));
     await result.getByRole('button', { name: 'Try again' }).click();
     await expectTitle('Hybrid authorization');
-    await result.getByText('Ed25519 + ML-DSA-65', { exact: true }).waitFor();
+    await result.getByText('Transfers under the observed mode require Ed25519 and ML-DSA-65.').waitFor();
+    const readings = result.getByRole('list', { name: 'Modes observed in this tab' });
+    assert.equal(await readings.count(), 0);
+    await page.evaluate(() => history.replaceState(null, '', '/?fixture=post-quantum#analyze'));
+    await analyze(contractAddress);
+    await expectTitle('Post-quantum authorization');
+    assert.deepEqual(await readings.getByRole('listitem').allTextContents(),
+      ['Hybrid · ledger 6386927', 'Post-quantum · ledger 6386927']);
+    await page.evaluate(() => history.replaceState(null, '', '/?fixture=hybrid#analyze'));
+    await analyze(contractAddress);
+    await expectTitle('Hybrid authorization');
     await result.getByRole('link', { name: 'Try the transition in Threat Lab' }).click();
     await page.getByRole('heading', { name: 'Threat Lab', level: 1 }).waitFor();
 
