@@ -7,6 +7,7 @@ For each run record date, commit, versions, network, commands, actual outputs, c
 
 - `git init -b main`; Git `2.56.1`.
 - `rustc --version` → `1.98.0 (88d9e12ae 2026-08-18)`; `cargo --version` → `1.98.0 (797e8a9bc 2026-08-05)`; `rustup target add wasm32v1-none` and `rustup target list --installed` confirmed that target.
+- 2026-12-22: `rust-toolchain.toml` pins Rust `1.98.0` and the WASM target. On macOS arm64, `cargo fmt --all --check`, `cargo test --workspace --locked` and `stellar contract build --locked` passed from a clean checkout of `bda4210`, reproducing the M1 verifier and M3 account hashes recorded below.
 - Downloaded the official Linux x86-64 archive with `gh release download v30.0.1 -R stellar/stellar-cli -p '*x86_64-unknown-linux-gnu.tar.gz'`. `stellar --version` → `30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)`, Stellar XDR `30.0.0`.
 - `cargo info soroban-sdk@30.0.0` downloaded the requested release (minimum Rust `1.91.0`). `npm view @stellar/stellar-sdk@17.4.0 version engines` confirmed availability and minimum Node `22.12.0`; local Node `26.15.0`, npm `11.21.3`.
 - At `https://soroban-testnet.stellar.org`, JSON-RPC `getVersionInfo` returned `protocolVersion: 30`, RPC `30.0.1-6b6ec60c8bde5a93984b6290065d3882d384b25d`, and Stellar Core `30.0.0 (0e49751aa9ddf892302cca02cea7f3f5d97df9f1)`.

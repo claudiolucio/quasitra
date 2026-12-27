@@ -9,7 +9,7 @@ QUASITRA is transition infrastructure for compatible Stellar smart accounts. A t
 
 ## How to run
 
-Install **Stellar CLI 30.0.1** ([official release](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1)), **Node.js 22.12+** with npm, **Rust via rustup** (tested with 1.98.0), Git, and Make. The lockfiles pin Soroban SDK **30.0.0**, Stellar JS SDK **17.4.0**, and `@noble/post-quantum` **0.8.0**.
+Install **Stellar CLI 30.0.1** ([official release](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1)), **Node.js 22.12+** with npm, **Rust via rustup** (`rust-toolchain.toml` selects 1.98.0), Git, and Make. The lockfiles pin Soroban SDK **30.0.0**, Stellar JS SDK **17.4.0**, and `@noble/post-quantum` **0.8.0**.
 
 ```bash
 git clone https://github.com/claudiolucio/quasitra.git
