@@ -5,7 +5,7 @@
 
 QUASITRA is transition infrastructure for compatible Stellar smart accounts. A treasury can adopt post-quantum authorization in stages while keeping its address and assets: **analyze** which keys an account requires, **transition** it, then **verify** the result on the ledger. Built for [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail); demonstrated on **Stellar Testnet, Protocol 30**.
 
-**[Analyze an account](https://quasitra.pages.dev/#analyze)** · **[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
+**[Analyze an account](https://quasitra.pages.dev/#analyze)** · **[Launch the live Threat Lab](https://quasitra.pages.dev/#demo)** · **[Watch the demo video](https://github.com/claudiolucio/quasitra/releases/tag/demo-video)** (1:54) · [Explore the protocol](https://quasitra.pages.dev/#protocol) · [On-chain evidence](docs/STATUS.md)
 
 ## How to run
 
@@ -106,7 +106,7 @@ See [architecture](docs/ARCHITECTURE.md), [security invariants](docs/SECURITY_IN
 
 ## Verifiable Testnet evidence
 
-From the public Threat Lab run used to record the walkthrough, contract [`CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N`](https://lab.stellar.org/r/testnet/contract/CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N):
+From an earlier public Threat Lab run, contract [`CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N`](https://lab.stellar.org/r/testnet/contract/CDO5OPWE2IBPLTM2GMT367KRKJDHEFSN57PSZR7NXYJATBVDDARMQE3N):
 
 | Action | Evidence |
 |---|---|
@@ -125,6 +125,8 @@ In a separate run on the public site on December 27, 2026, the Analyzer read acc
 | Classical · ledger 6473744 | [Classical → Hybrid](https://stellar.expert/explorer/testnet/tx/d731dde181bb448aa64aba8591c292bc9c32b4158cdfccffc33111fe5cbd69dd) |
 | Hybrid · ledger 6473746 | [Hybrid → Post-Quantum](https://stellar.expert/explorer/testnet/tx/5d23a6976fbf40433547c06930493675d21c95a0e46924885e5c641fc0edd0b7) |
 | Post-Quantum · ledger 6473748 | None; this is the final mode |
+
+The [demo video](https://github.com/claudiolucio/quasitra/releases/tag/demo-video) shows another run on the public site from the same day. Its release notes link the treasury account and the four transactions shown.
 
 [Full execution log](docs/STATUS.md) · [Standalone ML-DSA verification transaction](https://stellar.expert/explorer/testnet/tx/8c4af17a261963baf70f76af4fe7a13a489ae471f56f586458c0f8b93f6916fb).
 
