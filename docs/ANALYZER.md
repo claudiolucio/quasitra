@@ -1,6 +1,6 @@
 # Quantum Readiness Analyzer — C02 feasibility and integration handoff
 
-**Technical GO.** The read-only Analyzer API now works for the bounded P0 scope on Stellar Testnet. A client can read a G-account record, match a QUASITRA instance to a locally reproduced WASM artifact, and read its mode directly from persistent instance storage. Other executables are unsupported. The browser integration and review remain pending.
+**Technical GO.** The read-only Analyzer API now works for the bounded P0 scope on Stellar Testnet. A client can read a G-account record, match a QUASITRA instance to a locally reproduced WASM artifact, and read its mode directly from persistent instance storage. Other executables are unsupported. The browser integration is live on the [Analyze page](https://quasitra.pages.dev/#analyze).
 
 ## Integration API
 
@@ -40,6 +40,8 @@ node scripts/spike-analyzer.mjs \
 
 The script uses only public addresses and `getLedgerEntries` on `https://soroban-testnet.stellar.org`. It does not simulate, sign, submit, fund or restore entries. It is an assertion-based research probe, not a user-facing command. Old entries may be archived or removed by a Testnet reset.
 
+The two contract examples below have since expired, so the Analyzer now reports them as `unavailable`. The spike script does not check expiry. The Analyze page uses newer examples.
+
 | Public Testnet example | Observed on 22 Dec 2026, ledger `6382845` |
 |---|---|
 | `GBKEMWONYVP7CR72VM5J5J3ANGSJUI6RXHBVSHQIJJNVBG5GBS75MSSJ` | G-account. Master Ed25519 weight `1`, thresholds low/medium/high `0/0/0`, no additional signer entries. These are raw fields, not a claim about every operation, exposure, or all effective authorization paths. |
@@ -58,7 +60,7 @@ Cross-checks: the native XLM SAC returned `contractExecutableStellarAsset` at le
 
 ## Handoff for Victor
 
-Use the runtime API above and the three public examples for UI integration. A `finding.evidenceIds` entry refers to the `evidence` array in the same result. For offline UI development only, fixtures for `classical`, `hybrid`, `post-quantum`, and `unknown` should use `evidence: []` and a visible **Development fixture — no ledger evidence** label. Do not show those fixtures in a public result.
+Use the runtime API above for UI integration. A `finding.evidenceIds` entry refers to the `evidence` array in the same result. For offline UI development only, fixtures for `classical`, `hybrid`, `post-quantum`, and `unknown` should use `evidence: []` and a visible **Development fixture — no ledger evidence** label. Do not show those fixtures in a public result.
 
 Integration rules:
 

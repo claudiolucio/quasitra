@@ -245,3 +245,13 @@ The web interface now calls `inspectAccount` from PR #1 (`2efe1f1`) on live Test
 - **Checks passed.** Format check, Rust tests, typecheck, local ML-DSA check, engine tests (6/6), `npm run web:analyzer` and `npm run web:testnet`.
 - **Live run.** Account `CCC6PLLNQ6FITKUOBJURK47GLGXG6WH6LB576FAVEE4BOZ2Y4P6OQLV6` was read by the analyzer as Classical (ledger `6392940`), Hybrid (`6392942`) and Post-Quantum (`6392944`). Migrations: Hybrid `4580245eff2ca20c2fae3fa561d8dd357a75170fd82ea7cb78f8813ff6e8aba0` and Post-Quantum `1fdc1dc0f39739962e302f8a66b59faeb41a219ebec2c067b3139ee5dd1994f0`. The three examples, an aborted RPC request with retry, and the JSON export were also checked in the production build.
 - **Limitation.** The engine reports absent, archived and otherwise unusable entries in free text, so the page shows one headline for them and the engine's detail below.
+
+### Analyzer release verification (2026-12-27)
+
+PRs #1, #2 and #3 are merged; `main` is `9d9a985`.
+
+- **Clean clone.** `npm ci`, the locked contract build (account WASM `a8911e522fd12a9bc1e074018d4587b2136ad7f3c70f2e125426a5fec6d47e73`), format check, Rust tests, typecheck, local ML-DSA check, engine tests (6/6), `scripts/test-analyzer-testnet.mjs`, the `make demo` scenario, `npm run web:analyzer` and `npm run web:testnet` passed.
+- **Public site.** [quasitra.pages.dev](https://quasitra.pages.dev/#analyze) serves the Analyze page. Its HTML, scripts, styles and WASM match a local build of `9d9a985` byte for byte.
+- **Live run.** `WEB_TEST_URL=https://quasitra.pages.dev/ node scripts/test-web.mjs` passed. Account `CCBCBNZWJW6KFIRPJ5W4ONVQJRXOTBJXVE25X72M2PIENBO4TP75YWKS` was read as Classical (ledger `6473744`), Hybrid (`6473746`) and Post-Quantum (`6473748`). Migrations: Hybrid `d731dde181bb448aa64aba8591c292bc9c32b4158cdfccffc33111fe5cbd69dd` and Post-Quantum `5d23a6976fbf40433547c06930493675d21c95a0e46924885e5c641fc0edd0b7`.
+- **Changes.** README now covers the Analyzer; `ANALYZER.md` notes the live page and its expired examples.
+- **Open.** The page's QUASITRA example expires at ledger `6512884`, estimated for December 29 at 20:48 UTC-3. The project license still needs maintainer approval.
