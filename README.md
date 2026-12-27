@@ -158,4 +158,4 @@ The live site uses Cloudflare Pages Direct Upload. Build the Rust WASM **before*
 
 ## License
 
-The public source repository does not yet have a project license. Apache-2.0 is proposed and requires maintainer approval. Dependency licenses are unchanged.
+QUASITRA is licensed under the [Apache License 2.0](LICENSE). Dependencies keep their own licenses.
