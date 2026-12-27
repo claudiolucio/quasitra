@@ -4,7 +4,7 @@
 
 **Pitch:** Custody addresses connect asset managers and treasury operators to payment, allowlist, and reconciliation systems. QUASITRA demonstrates a way to keep that identity while changing its signing policy. The Soroban contract enforces two irreversible transitions, each requiring both registered keys over the same host authorization digest. In the live Threat Lab, a copied Ed25519 key spends in Classical mode, fails in Hybrid mode, and cannot turn the old policy back on. The new key alone can then authorize a payment. It runs on Stellar Protocol 30 Testnet and is independently reproducible with `make demo`.
 
-**Submission links:** [Repository](https://github.com/claudiolucio/quasitra) · [Threat Lab](https://quasitra.pages.dev/#demo) · [Execution evidence](STATUS.md). Do not submit before the maintainer approves the repository license and confirms eligibility under the [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules).
+**Submission links:** [Repository](https://github.com/claudiolucio/quasitra) · [Threat Lab](https://quasitra.pages.dev/#demo) · [Execution evidence](STATUS.md). The repository is licensed under [Apache-2.0](../LICENSE). Do not submit before the maintainer confirms eligibility under the [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules).
 
 ## English narration
 

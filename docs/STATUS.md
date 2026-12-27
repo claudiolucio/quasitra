@@ -1,5 +1,5 @@
 # Status
-M0–M6 and M8 passed on Stellar Testnet. M7 submission is prepared, pending maintainer license approval and final DoraHacks submission.
+M0–M6 and M8 passed on Stellar Testnet. M7 submission is prepared, pending final DoraHacks submission. The project is licensed under Apache-2.0.
 
 For each run record date, commit, versions, network, commands, actual outputs, contract IDs, transaction hashes or simulation diagnostics, test results, blockers and next action. Never record secret keys.
 
@@ -254,4 +254,4 @@ PRs #1, #2 and #3 are merged; `main` is `9d9a985`.
 - **Public site.** [quasitra.pages.dev](https://quasitra.pages.dev/#analyze) serves the Analyze page. Its HTML, scripts, styles and WASM match a local build of `9d9a985` byte for byte.
 - **Live run.** `WEB_TEST_URL=https://quasitra.pages.dev/ node scripts/test-web.mjs` passed. Account `CCBCBNZWJW6KFIRPJ5W4ONVQJRXOTBJXVE25X72M2PIENBO4TP75YWKS` was read as Classical (ledger `6473744`), Hybrid (`6473746`) and Post-Quantum (`6473748`). Migrations: Hybrid `d731dde181bb448aa64aba8591c292bc9c32b4158cdfccffc33111fe5cbd69dd` and Post-Quantum `5d23a6976fbf40433547c06930493675d21c95a0e46924885e5c641fc0edd0b7`.
 - **Changes.** README now covers the Analyzer; `ANALYZER.md` notes the live page and its expired examples.
-- **Open.** The page's QUASITRA example expires at ledger `6512884`, estimated for December 29 at 20:48 UTC-3. The project license still needs maintainer approval.
+- **Open.** The page's QUASITRA example expires at ledger `6512884`, estimated for December 29 at 20:48 UTC-3. The maintainer added the Apache-2.0 license in `53db1e9`.
