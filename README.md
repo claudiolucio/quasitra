@@ -1,4 +1,4 @@
-# QUASITRA
+# ![QUASITRA](docs/assets/quasitra.png)
 
 **Quantum-safe Account Signature Transition**
 **Same address. Same assets. New keys.**

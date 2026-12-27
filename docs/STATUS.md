@@ -246,6 +246,10 @@ The web interface now calls `inspectAccount` from PR #1 (`2efe1f1`) on live Test
 - **Live run.** Account `CCC6PLLNQ6FITKUOBJURK47GLGXG6WH6LB576FAVEE4BOZ2Y4P6OQLV6` was read by the analyzer as Classical (ledger `6392940`), Hybrid (`6392942`) and Post-Quantum (`6392944`). Migrations: Hybrid `4580245eff2ca20c2fae3fa561d8dd357a75170fd82ea7cb78f8813ff6e8aba0` and Post-Quantum `1fdc1dc0f39739962e302f8a66b59faeb41a219ebec2c067b3139ee5dd1994f0`. The three examples, an aborted RPC request with retry, and the JSON export were also checked in the production build.
 - **Limitation.** The engine reports absent, archived and otherwise unusable entries in free text, so the page shows one headline for them and the engine's detail below.
 
+### README logo (2026-12-27)
+
+`README.md` uses `docs/assets/quasitra.png` as its heading. `file docs/assets/quasitra.png` reported a 1774 × 887 RGB PNG; `cmp` against the supplied image exited 0. Documentation only.
+
 ### Analyzer release verification (2026-12-27)
 
 PRs #1, #2 and #3 are merged; `main` is `9d9a985`.
